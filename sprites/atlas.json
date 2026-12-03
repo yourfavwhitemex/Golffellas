@@ -1,0 +1,136 @@
+{
+ "source": "Cart_Path_Only_Arizona_Complete_Asset_Pack / 01_Golfer_Sprites (front idle)",
+ "gameScale": 0.55,
+ "sprites": {
+  "Big Jesse": {
+   "file": "big-jesse.png",
+   "full": "front/big-jesse.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Slimmer build (2026-12 update), black polo and cap, gold chain."
+  },
+  "Brandon": {
+   "file": "brandon.png",
+   "full": "front/brandon.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Black hoodie and shades, with a metal prosthetic lower leg on his left."
+  },
+  "Load": {
+   "file": "load.png",
+   "full": "front/load.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Slimmer build (2026-12 update), burgundy polo and camo cap."
+  },
+  "Eric": {
+   "file": "eric.png",
+   "full": "front/eric.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Polished pretty boy with a sharp outfit and mirrored shades."
+  },
+  "Weezy": {
+   "file": "weezy.png",
+   "full": "front/weezy.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Long gray beard and a grin with missing teeth."
+  },
+  "Lil Jesse": {
+   "file": "lil-jesse.png",
+   "full": "front/lil-jesse.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Taller redraw (2026-12 height update)."
+  },
+  "Max": {
+   "file": "max.png",
+   "full": "front/max.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Quick to get angry on the course."
+  },
+  "Pablo": {
+   "file": "pablo.png",
+   "full": "front/pablo.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Tech-savvy golfer with a digital rangefinder."
+  },
+  "Matt": {
+   "file": "matt.png",
+   "full": "front/matt.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Likes to party and drink, with a can in hand."
+  },
+  "Jerald": {
+   "file": "jerald.png",
+   "full": "front/jerald.png",
+   "w": 70,
+   "h": 106,
+   "anchorX": 35,
+   "anchorY": 101,
+   "grip": [
+    35,
+    59
+   ],
+   "notes": "Competitive golfer with a focused fist pump."
+  }
+ }
+}

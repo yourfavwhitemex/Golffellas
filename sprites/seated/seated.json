@@ -1,0 +1,61 @@
+{
+ "views": [
+  "front",
+  "right",
+  "back",
+  "left"
+ ],
+ "heightM": 1.35,
+ "golfers": {
+  "Big Jesse": {
+   "file": "seated/big-jesse.png",
+   "cw": 42,
+   "ch": 80
+  },
+  "Brandon": {
+   "file": "seated/brandon.png",
+   "cw": 49,
+   "ch": 80
+  },
+  "Load": {
+   "file": "seated/load.png",
+   "cw": 46,
+   "ch": 80
+  },
+  "Eric": {
+   "file": "seated/eric.png",
+   "cw": 44,
+   "ch": 80
+  },
+  "Weezy": {
+   "file": "seated/weezy.png",
+   "cw": 43,
+   "ch": 80
+  },
+  "Lil Jesse": {
+   "file": "seated/lil-jesse.png",
+   "cw": 42,
+   "ch": 80
+  },
+  "Max": {
+   "file": "seated/max.png",
+   "cw": 40,
+   "ch": 80
+  },
+  "Pablo": {
+   "file": "seated/pablo.png",
+   "cw": 39,
+   "ch": 80
+  },
+  "Matt": {
+   "file": "seated/matt.png",
+   "cw": 40,
+   "ch": 80
+  },
+  "Jerald": {
+   "file": "seated/jerald.png",
+   "cw": 62,
+   "ch": 80
+  }
+ }
+}

@@ -1,0 +1,168 @@
+{
+  "note": "Fictional arcade ratings, 1-10 scale, 35 points per golfer. Single source for character select AND shot calculations.",
+  "stats": [
+    {
+      "key": "power",
+      "label": "Power"
+    },
+    {
+      "key": "accuracy",
+      "label": "Accuracy"
+    },
+    {
+      "key": "shortGame",
+      "label": "Short Game"
+    },
+    {
+      "key": "putting",
+      "label": "Putting"
+    },
+    {
+      "key": "nerves",
+      "label": "Nerves"
+    }
+  ],
+  "golfers": [
+    {
+      "name": "Big Jesse",
+      "power": 9,
+      "accuracy": 6,
+      "shortGame": 7,
+      "putting": 6,
+      "nerves": 7,
+      "style": "Big carry, steady hands. Swings like he owns the clubhouse.",
+      "special": {
+        "id": "heavy-roller",
+        "name": "Heavy Roller",
+        "desc": "Hits a low drive that rolls farther on fairway and hardpan. Great when there’s room to run it out."
+      }
+    },
+    {
+      "name": "Brandon",
+      "power": 6,
+      "accuracy": 9,
+      "shortGame": 7,
+      "putting": 6,
+      "nerves": 7,
+      "style": "Fairway finder. Rarely misses a target, never misses a joke.",
+      "special": {
+        "id": "steady-line",
+        "name": "Steady Line",
+        "desc": "Cuts crosswind drift on one shot. Useful when the safe landing area is narrow."
+      }
+    },
+    {
+      "name": "Load",
+      "power": 10,
+      "accuracy": 5,
+      "shortGame": 7,
+      "putting": 5,
+      "nerves": 8,
+      "style": "Pure power. Point it somewhere wide and let it eat.",
+      "special": {
+        "id": "send-it",
+        "name": "Send It",
+        "desc": "Adds 15% air carry to a full shot. The clean-contact window gets smaller, so you still have to catch it right."
+      }
+    },
+    {
+      "name": "Eric",
+      "power": 7,
+      "accuracy": 8,
+      "shortGame": 6,
+      "putting": 8,
+      "nerves": 6,
+      "style": "Smooth ball-striker with a silky stroke on the greens.",
+      "special": {
+        "id": "picture-perfect",
+        "name": "Picture Perfect",
+        "desc": "Adds strong backspin to an iron or wedge. A clean strike checks up quickly on the green."
+      }
+    },
+    {
+      "name": "Weezy",
+      "power": 5,
+      "accuracy": 6,
+      "shortGame": 10,
+      "putting": 7,
+      "nerves": 7,
+      "style": "Short off the tee, pure magic within 60 yards.",
+      "special": {
+        "id": "sand-wizard",
+        "name": "Sand Wizard",
+        "desc": "Gives one bunker shot a higher launch and a wider contact window. Perfect for clearing a steep bunker lip."
+      }
+    },
+    {
+      "name": "Lil Jesse",
+      "power": 6,
+      "accuracy": 4,
+      "shortGame": 9,
+      "putting": 9,
+      "nerves": 7,
+      "style": "Sprays it off the tee, then chips and putts you to death.",
+      "special": {
+        "id": "planned-that",
+        "name": "Planned That",
+        "desc": "Gives one chip from the rough a longer roll once it hits the green. Use it to try a bump-and-run when you’re in trouble."
+      }
+    },
+    {
+      "name": "Max",
+      "power": 9,
+      "accuracy": 7,
+      "shortGame": 8,
+      "putting": 7,
+      "nerves": 4,
+      "style": "Loaded with talent until the pressure shows up.",
+      "special": {
+        "id": "tilt-meter",
+        "name": "Tilt Meter",
+        "desc": "Lets you retime the contact press once on that swing. Your power stays locked."
+      }
+    },
+    {
+      "name": "Matt",
+      "power": 7,
+      "accuracy": 5,
+      "shortGame": 9,
+      "putting": 6,
+      "nerves": 8,
+      "style": "Scrambler. Never out of a hole, never out of a drink.",
+      "special": {
+        "id": "lucky-kick",
+        "name": "Lucky Kick",
+        "desc": "Gives the first cart-path bounce extra forward kick. Great for a bank shot if you have room past the landing spot."
+      }
+    },
+    {
+      "name": "Pablo",
+      "power": 6,
+      "accuracy": 10,
+      "shortGame": 6,
+      "putting": 7,
+      "nerves": 6,
+      "style": "Laser accurate. Rangefinder is always out.",
+      "special": {
+        "id": "dialed-in",
+        "name": "Dialed In",
+        "desc": "Upgrades his rangefinder for one shot to preview the first bounce and projected roll, including slope and cart-path deflection."
+      }
+    },
+    {
+      "name": "Jerald",
+      "power": 7,
+      "accuracy": 7,
+      "shortGame": 5,
+      "putting": 6,
+      "nerves": 10,
+      "style": "Ice in his veins. Best player when it matters most.",
+      "special": {
+        "id": "clutch-mode",
+        "name": "Clutch Mode",
+        "desc": "Slows the putt meter and gives finer power control on one putt. You still have to read the break."
+      }
+    }
+  ],
+  "specialRule": "One charge per Arizona Desert Cup, shared across all three holes and any playoff."
+}

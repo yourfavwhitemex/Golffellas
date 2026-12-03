@@ -1,0 +1,612 @@
+{
+ "animation": "fullSwing",
+ "view": "rearThreeQuarter",
+ "shotDirection": "screenUpRight",
+ "camera": "fixed",
+ "projection": "2.5D",
+ "ballOverlay": "engine",
+ "playback": "once",
+ "frameWidth": 112,
+ "frameHeight": 112,
+ "pivot": {
+  "x": 56.0,
+  "y": 101.0
+ },
+ "impactFrameIndex": 3,
+ "impactTimeMs": 420,
+ "durationMs": 1000,
+ "gameScale": 0.5,
+ "source": "Cart_Path_Only_Arizona_Complete_Asset_Pack / 03_Rear_Swing_Animations",
+ "golfers": [
+  {
+   "id": "big-jesse",
+   "name": "Big Jesse",
+   "sheet": "rear/big-jesse-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 105.5,
+    "y": 89.0
+   }
+  },
+  {
+   "id": "brandon",
+   "name": "Brandon",
+   "sheet": "rear/brandon-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 100.0,
+    "y": 91.0
+   }
+  },
+  {
+   "id": "load",
+   "name": "Load",
+   "sheet": "rear/load-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 98.5,
+    "y": 91.5
+   }
+  },
+  {
+   "id": "eric",
+   "name": "Eric",
+   "sheet": "rear/eric-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 99.0,
+    "y": 95.0
+   }
+  },
+  {
+   "id": "weezy",
+   "name": "Weezy",
+   "sheet": "rear/weezy-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 102.0,
+    "y": 93.0
+   }
+  },
+  {
+   "id": "lil-jesse",
+   "name": "Lil Jesse",
+   "sheet": "rear/lil-jesse-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 91.0,
+    "y": 94.0
+   }
+  },
+  {
+   "id": "max",
+   "name": "Max",
+   "sheet": "rear/max-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 97.0,
+    "y": 91.0
+   }
+  },
+  {
+   "id": "pablo",
+   "name": "Pablo",
+   "sheet": "rear/pablo-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 99.5,
+    "y": 93.0
+   }
+  },
+  {
+   "id": "matt",
+   "name": "Matt",
+   "sheet": "rear/matt-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 96.0,
+    "y": 86.5
+   }
+  },
+  {
+   "id": "jerald",
+   "name": "Jerald",
+   "sheet": "rear/jerald-swing.png",
+   "frames": [
+    {
+     "pose": "address",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 140
+    },
+    {
+     "pose": "takeaway",
+     "x": 112,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "top",
+     "x": 224,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 170
+    },
+    {
+     "pose": "impact",
+     "x": 336,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 60
+    },
+    {
+     "pose": "release",
+     "x": 448,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 110
+    },
+    {
+     "pose": "finish",
+     "x": 560,
+     "y": 0,
+     "width": 112,
+     "height": 112,
+     "durationMs": 410
+    }
+   ],
+   "ballContactPx": {
+    "x": 102.5,
+    "y": 87.5
+   }
+  }
+ ]
+}

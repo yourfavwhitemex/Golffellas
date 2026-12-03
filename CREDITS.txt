@@ -1,0 +1,9 @@
+GOLFFELLAS · Cart Path Only: Arizona — third-party assets
+- Kenney "Medals", "UI Pack Adventure", "Digital Audio", "Impact Sounds" — CC0 1.0 (www.kenney.nl). Licenses in ui/medals, ui/adv, sfx.
+- Kenney "Car Kit" — CC0 1.0 (www.kenney.nl), parked cars pre-rendered to sprites/cars. License in sprites/cars.
+- Aura Clash UI (finktheartist) — MIT, vendor/aura-clash/LICENSE.txt
+- Sakuga VFX (finktheartist) — MIT, vendor/sakuga-vfx/LICENSE.txt
+- PVFX Foundry effects (CC0) — vfx/LICENSE-pvfx-foundry.txt
+- Control icons (ui/icons): original art made for this game.
+- Golfer, cart, Back Lot and poster art: the game owner's own uploads.
+- Soundtrack: "Alex Rose Live — Bluenote, Hoxton Square, London 1996" (music/bluenote-1996.mp3), supplied by the game owner. Not covered by any open license and not included in the repository.

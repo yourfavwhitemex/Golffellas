@@ -1,0 +1,9 @@
+# Soundtrack: a third-party live recording, kept out of the repo (the game falls back to its chiptune loop without it)
+music/*.mp3
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+node_modules/

@@ -1,0 +1,136 @@
+{
+ "source": "PVFX Foundry 1.0 (CC0), via the Doopie Quest repo. Grid sheets: 8 columns, row-major.",
+ "fx": {
+  "hit": {
+   "w": 64,
+   "h": 64,
+   "px": 32,
+   "py": 32,
+   "frames": 8,
+   "ms": 80,
+   "loop": false,
+   "file": "hit.png"
+  },
+  "crit": {
+   "w": 96,
+   "h": 80,
+   "px": 48,
+   "py": 40,
+   "frames": 11,
+   "ms": 70,
+   "loop": false,
+   "file": "crit.png"
+  },
+  "sparkle": {
+   "w": 48,
+   "h": 48,
+   "px": 24,
+   "py": 24,
+   "frames": 16,
+   "ms": 75,
+   "loop": true,
+   "file": "sparkle.png"
+  },
+  "spark": {
+   "w": 112,
+   "h": 112,
+   "px": 56,
+   "py": 58,
+   "frames": 13,
+   "ms": 60,
+   "loop": false,
+   "file": "spark.png"
+  },
+  "spark2": {
+   "w": 96,
+   "h": 128,
+   "px": 38,
+   "py": 118,
+   "frames": 18,
+   "ms": 80,
+   "loop": false,
+   "file": "spark2.png"
+  },
+  "pebble": {
+   "w": 64,
+   "h": 56,
+   "px": 30,
+   "py": 44,
+   "frames": 18,
+   "ms": 60,
+   "loop": false,
+   "file": "pebble.png"
+  },
+  "pebble2": {
+   "w": 128,
+   "h": 64,
+   "px": 62,
+   "py": 54,
+   "frames": 22,
+   "ms": 70,
+   "loop": false,
+   "file": "pebble2.png"
+  },
+  "splash2": {
+   "w": 48,
+   "h": 48,
+   "px": 24,
+   "py": 24,
+   "frames": 12,
+   "ms": 60,
+   "loop": false,
+   "file": "splash2.png"
+  },
+  "levelup": {
+   "w": 64,
+   "h": 96,
+   "px": 32,
+   "py": 88,
+   "frames": 20,
+   "ms": 70,
+   "loop": false,
+   "file": "levelup.png"
+  },
+  "dizzy": {
+   "w": 48,
+   "h": 32,
+   "px": 24,
+   "py": 16,
+   "frames": 16,
+   "ms": 75,
+   "loop": true,
+   "file": "dizzy.png"
+  },
+  "breeze": {
+   "w": 96,
+   "h": 48,
+   "px": 48,
+   "py": 24,
+   "frames": 9,
+   "ms": 70,
+   "loop": false,
+   "file": "breeze.png"
+  },
+  "foam": {
+   "w": 160,
+   "h": 96,
+   "px": 80,
+   "py": 48,
+   "frames": 3,
+   "ms": 175,
+   "loop": false,
+   "file": "beer-foam.png"
+  },
+  "woozy": {
+   "w": 160,
+   "h": 96,
+   "px": 80,
+   "py": 48,
+   "frames": 3,
+   "ms": 190,
+   "loop": false,
+   "file": "woozy-stars.png"
+  }
+ },
+ "source2": "beer-foam and woozy-stars: Cart_Path_Only_Arizona_Complete_Asset_Pack / 04_Back_Lot_Props_and_Encounters"
+}
