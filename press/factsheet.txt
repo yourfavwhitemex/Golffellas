@@ -11,6 +11,7 @@ Controls:    Touch (portrait, one hand), keyboard, Xbox and PlayStation controll
 Language:    English
 Play:        https://golffellas.victorianuestra.com/
 Press kit:   https://golffellas.victorianuestra.com/press/
+Trailer:     https://golffellas.victorianuestra.com/press/trailer/golffellas-trailer.mp4 (22 s, 1080x1920)
 Source:      https://github.com/yourfavwhitemex/Golffellas
 
 SHORT DESCRIPTION

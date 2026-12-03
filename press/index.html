@@ -7,6 +7,7 @@
 <meta name="description" content="Press kit for GOLFFELLAS: Cart Path Only: Arizona, a free pixel-art arcade golf game for the browser.">
 <meta property="og:title" content="GOLFFELLAS · Cart Path Only: Arizona — Press Kit">
 <meta property="og:description" content="A free pixel-art arcade golf game starring a real Arizona golf crew. Play it in any browser, one-handed on your phone.">
+<meta property="og:video" content="https://golffellas.victorianuestra.com/press/trailer/golffellas-trailer.mp4">
 <meta property="og:image" content="https://golffellas.victorianuestra.com/press/logo/golffellas-key-art.jpg">
 <link rel="icon" type="image/png" href="../ui/icon-192.png">
 <link rel="apple-touch-icon" href="../ui/apple-touch-icon.png">
@@ -55,6 +56,10 @@ ul.feat b{font-family:var(--chunk);font-weight:400;font-size:19px;color:var(--go
 .shots a{display:block;border:3px solid #000;border-radius:10px;overflow:hidden;background:#000;transition:transform .12s}
 .shots a:hover{transform:translateY(-3px)}
 .shots figcaption{font-family:var(--term);font-size:19px;color:var(--dim);padding:4px 2px 0}
+.trailer{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:26px;align-items:end}
+.trailer video{width:100%;aspect-ratio:9/16;background:#000;border:3px solid #000;border-radius:14px}
+.tinfo p{color:var(--dim);margin:0 0 16px}
+@media (max-width:760px){.trailer{grid-template-columns:1fr}.trailer video{max-width:340px}}
 .cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .card{background:var(--panel);border:3px solid var(--edge);border-radius:14px;padding:12px 14px 14px;box-shadow:0 4px 0 var(--edge)}
 .card .pic{height:150px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,#f6a24c,#e6703e 60%,#3e963c 60%);border-radius:9px;margin-bottom:10px;overflow:hidden}
@@ -97,10 +102,19 @@ footer{margin-top:60px;padding:28px 0 40px;border-top:2px solid #000;color:var(-
 </header>
 
 <nav class="toc"><div class="wrap">
-  <a href="#facts">FACTS</a><a href="#about">ABOUT</a><a href="#features">FEATURES</a><a href="#shots">SCREENSHOTS</a><a href="#cast">THE CREW</a><a href="#assets">LOGOS &amp; ART</a><a href="#credits">CREDITS</a>
+  <a href="#trailer">TRAILER</a><a href="#facts">FACTS</a><a href="#about">ABOUT</a><a href="#features">FEATURES</a><a href="#shots">SCREENSHOTS</a><a href="#cast">THE CREW</a><a href="#assets">LOGOS &amp; ART</a><a href="#credits">CREDITS</a>
 </div></nav>
 
 <main class="wrap">
+
+<section id="trailer">
+  <h2>Trailer</h2>
+  <div class="trailer">
+    <video controls playsinline preload="metadata" poster="trailer/golffellas-trailer-poster.jpg" src="trailer/golffellas-trailer.mp4"></video>
+    <div class="tinfo"><p>22 seconds, 13 scenes, vertical 1080 × 1920 for Reels, TikTok and Shorts. Captured from the game.</p>
+      <a class="btn alt" href="trailer/golffellas-trailer.mp4" download>Download MP4</a></div>
+  </div>
+</section>
 
 <section id="facts">
   <div class="grid2">
@@ -175,6 +189,7 @@ footer{margin-top:60px;padding:28px 0 40px;border-top:2px solid #000;color:var(-
 <section id="assets">
   <h2>Logos &amp; Art</h2>
   <div class="dl">
+    <a href="trailer/golffellas-trailer.mp4" download><b>Trailer (MP4)</b><span>22 s, vertical 1080 × 1920, 34 MB</span></a>
     <a href="golffellas-presskit.zip" download><b>Everything (.zip)</b><span>Screenshots, key art, icon, crew sprites and fact sheet</span></a>
     <a href="logo/golffellas-key-art.jpg" download><b>Key art</b><span>Portrait poster, 941 × 1672 JPG</span></a>
     <a href="logo/golffellas-icon-1024.png" download><b>App icon</b><span>1024 × 1024 PNG</span></a>
