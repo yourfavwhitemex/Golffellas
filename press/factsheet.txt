@@ -1,0 +1,39 @@
+GOLFFELLAS: Cart Path Only: Arizona
+Press fact sheet
+
+Developer:   yourfavwhitemex
+Release:     December 2026
+Platforms:   Web browser (iPhone, Android, desktop); installable to the home screen
+Price:       Free
+Genre:       Arcade golf / cart racing
+Players:     1 player vs 3 CPU golfers; local pass-and-play
+Controls:    Touch (portrait, one hand), keyboard, Xbox and PlayStation controllers
+Language:    English
+Play:        https://golffellas.victorianuestra.com/
+Press kit:   https://golffellas.victorianuestra.com/press/
+Source:      https://github.com/yourfavwhitemex/Golffellas
+
+SHORT DESCRIPTION
+A free pixel-art arcade golf game starring a real Arizona golf crew. Tee off, race your cart to the green, and talk trash in between, right in your browser and one-handed on your phone.
+
+ABOUT
+GOLFFELLAS turns a weekend golf group into ten pixel-art golfers, each with their own ratings, playstyle and a once-per-round special shot. It plays like a late-'90s arcade golf cabinet: read the wind, pick a club and time a three-press swing on a power strip that ignites through three levels to LV.3 MAX. Each hole opens as a tilted pixel diorama, and on the green a mini model shows the break. In Cart Dash, all four golfers tee off together, race their carts to their balls, grab item boxes and finish each hole on foot. Each stroke adds 30 seconds, so the first one in doesn't always win.
+
+FEATURES
+- Ten real golfers with five ratings and a signature special each
+- Cart Dash: simultaneous cart racing with turbo, drifting and item boxes; Quick Race or 3-hole Cup
+- Arizona Desert Cup: a three-hole tournament against three CPU golfers
+- Hole dioramas: each hole opens as a tilted pixel model before the flyover
+- Green Read: a mini model of the green shows slope and break while putting
+- Aura swing strip with flames, embers, lightning and a MAX burst
+- One-handed portrait play that scales up to desktop
+- Golf Adventure ring challenges and Practice mode
+- No download, no sign-in; add it to the home screen to play full screen
+
+THE CREW
+Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald
+
+CREDITS
+Music: Alex Rose, live at the Bluenote, Hoxton Square, London, 1996
+Art and audio packs: Kenney (CC0)
+Libraries: Aura Clash UI, Sakuga VFX (MIT)

@@ -11,6 +11,13 @@ No build step and no dependencies. It's plain HTML, CSS and JavaScript.
 - **Golf Adventure**: ring challenges on real shot lines.
 - **Practice**: any hole, any golfer.
 
+## Highlights
+
+- **Hole dioramas:** each hole opens as a tilted pixel model on an earth slab before the camera flyover.
+- **Green Read:** while you putt, a mini model of the green shows the slope, the downhill direction and your aim line.
+
+Press kit: [golffellas.victorianuestra.com/press](https://golffellas.victorianuestra.com/press/)
+
 ## Run it locally
 
 The game loads JSON and images with `fetch`, so it has to be served over HTTP. Opening `index.html` straight from disk won't work.
@@ -43,6 +50,7 @@ game.js               the whole game (one script)
 data/                 golfer roster
 sprites/              golfers, carts, cars, items, Back Lot art
 ui/ sfx/ vfx/         interface art, sound effects, effect sheets
+press/                press kit page, screenshots, fact sheet, zip
 vendor/               Aura Clash UI, Sakuga VFX (MIT)
 manifest.webmanifest  installable PWA, portrait
 ```

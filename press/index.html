@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOLFFELLAS · Press Kit</title>
+<meta name="description" content="Press kit for GOLFFELLAS: Cart Path Only: Arizona, a free pixel-art arcade golf game for the browser.">
+<meta property="og:title" content="GOLFFELLAS · Cart Path Only: Arizona — Press Kit">
+<meta property="og:description" content="A free pixel-art arcade golf game starring a real Arizona golf crew. Play it in any browser, one-handed on your phone.">
+<meta property="og:image" content="https://golffellas.victorianuestra.com/press/logo/golffellas-key-art.jpg">
+<link rel="icon" type="image/png" href="../ui/icon-192.png">
+<link rel="apple-touch-icon" href="../ui/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1e1527;--bg2:#2a1d36;--panel:#353a4a;--edge:#1d2029;--ink:#f3efe6;--dim:#b9b2c7;--gold:#ffcf4a;--red:#e23a46;--grass:#3e963c;--sky:#4ab0f0;
+  --chunk:"Lilita One","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;--pix:"Press Start 2P",monospace;--term:"VT323",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--gold)}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#2a1d36 0%,#4a2254 30%,#b23458 62%,#f68c40 86%,#fcbe56 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:end;padding-top:40px}
+.hero h1{font-family:var(--chunk);font-size:clamp(44px,8vw,88px);line-height:.95;margin:0;color:var(--gold);letter-spacing:.06em;text-shadow:0 4px 0 #7a2a20,0 8px 0 rgba(0,0,0,.35)}
+.hero .sub{font-family:var(--chunk);font-size:clamp(20px,3.4vw,30px);margin:.35em 0 .6em;letter-spacing:.04em}
+.hero p.lede{font-size:19px;max-width:34em;margin:0 0 22px}
+.hero .art{align-self:end;border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 -6px 0 rgba(0,0,0,.25)}
+.hero .art img{width:100%;aspect-ratio:941/1100;object-fit:cover;object-position:top;image-rendering:auto}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+.btn{font-family:var(--chunk);font-size:18px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#fff;background:var(--red);border:3px solid #1d1020;border-radius:12px;padding:10px 18px;box-shadow:0 4px 0 #6d1820}
+.btn.alt{background:var(--panel);box-shadow:0 4px 0 var(--edge)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6d1820}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(30,21,39,.94);backdrop-filter:blur(6px);border-bottom:2px solid #000}
+nav.toc .wrap{display:flex;gap:18px;overflow-x:auto;padding-top:10px;padding-bottom:10px;white-space:nowrap}
+nav.toc a{font-family:var(--pix);font-size:10px;text-decoration:none;color:var(--dim)}
+nav.toc a:hover{color:var(--gold)}
+section{padding:54px 0 10px}
+h2{font-family:var(--chunk);font-size:34px;letter-spacing:.05em;color:var(--gold);margin:0 0 18px;text-transform:uppercase}
+h3{font-family:var(--chunk);font-size:22px;letter-spacing:.04em;margin:0 0 6px}
+.grid2{display:grid;grid-template-columns:320px 1fr;gap:34px;align-items:start}
+.facts{background:var(--panel);border:3px solid var(--edge);border-radius:14px;padding:18px 20px;box-shadow:0 5px 0 var(--edge)}
+.facts dl{margin:0}
+.facts dt{font-family:var(--pix);font-size:9px;color:var(--gold);margin-top:14px;letter-spacing:.06em}
+.facts dt:first-child{margin-top:0}
+.facts dd{margin:4px 0 0;font-size:16px}
+.prose p{margin:0 0 1em}
+ul.feat{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+ul.feat li{background:var(--bg2);border:2px solid #000;border-radius:12px;padding:14px 16px}
+ul.feat b{font-family:var(--chunk);font-weight:400;font-size:19px;color:var(--gold);letter-spacing:.03em;display:block;margin-bottom:2px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.shots.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:12px}
+.shots a{display:block;border:3px solid #000;border-radius:10px;overflow:hidden;background:#000;transition:transform .12s}
+.shots a:hover{transform:translateY(-3px)}
+.shots figcaption{font-family:var(--term);font-size:19px;color:var(--dim);padding:4px 2px 0}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:var(--panel);border:3px solid var(--edge);border-radius:14px;padding:12px 14px 14px;box-shadow:0 4px 0 var(--edge)}
+.card .pic{height:150px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,#f6a24c,#e6703e 60%,#3e963c 60%);border-radius:9px;margin-bottom:10px;overflow:hidden}
+.card .pic img{height:138px;width:auto;image-rendering:pixelated}
+.card .sp{font-family:var(--pix);font-size:8px;color:var(--gold);letter-spacing:.05em;display:block;margin:2px 0 6px}
+.card p{margin:0;font-size:15px;color:var(--dim)}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin-top:8px;font-family:var(--term);font-size:17px;line-height:1.05;color:var(--dim)}
+.bar{height:7px;align-self:center;background:#1d2029;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e23a46,#ff9a3c,#ffcf4a)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.dl a{display:block;text-decoration:none;color:var(--ink);background:var(--bg2);border:2px solid #000;border-radius:12px;padding:14px 16px}
+.dl a b{font-family:var(--chunk);font-weight:400;font-size:19px;color:var(--gold);display:block}
+.dl a span{color:var(--dim);font-size:14px}
+.credits{columns:2 300px;column-gap:34px;font-size:15px;color:var(--dim)}
+.credits p{margin:0 0 .8em;break-inside:avoid}
+.credits b{color:var(--ink)}
+footer{margin-top:60px;padding:28px 0 40px;border-top:2px solid #000;color:var(--dim);font-size:14px;background:var(--bg2)}
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:28px}
+  .hero .art{max-width:420px}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>GOLFFELLAS</h1>
+      <div class="sub">Cart Path Only: Arizona</div>
+      <p class="lede">A free pixel-art arcade golf game starring a real Arizona golf crew. Tee off, race your cart to the green, and talk trash in between, right in your browser and one-handed on your phone.</p>
+      <div class="btns">
+        <a class="btn" href="https://golffellas.victorianuestra.com/">Play free</a>
+        <a class="btn alt" href="golffellas-presskit.zip" download>Download press kit</a>
+      </div>
+    </div>
+    <div class="art"><img src="logo/golffellas-key-art.jpg" alt="GOLFFELLAS key art: the crew gathered on a desert course while one golfer finishes a drive"></div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#facts">FACTS</a><a href="#about">ABOUT</a><a href="#features">FEATURES</a><a href="#shots">SCREENSHOTS</a><a href="#cast">THE CREW</a><a href="#assets">LOGOS &amp; ART</a><a href="#credits">CREDITS</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="facts">
+  <div class="grid2">
+    <aside class="facts">
+      <dl>
+        <dt>TITLE</dt><dd>GOLFFELLAS: Cart Path Only: Arizona</dd>
+        <dt>DEVELOPER</dt><dd><a href="https://github.com/yourfavwhitemex">yourfavwhitemex</a></dd>
+        <dt>RELEASE</dt><dd>December 2026</dd>
+        <dt>PLATFORMS</dt><dd>Any modern web browser: iPhone, Android, desktop. Add it to the home screen to play it like an app.</dd>
+        <dt>PRICE</dt><dd>Free</dd>
+        <dt>GENRE</dt><dd>Arcade golf, cart racing</dd>
+        <dt>PLAYERS</dt><dd>1 player vs 3 CPU golfers; local pass-and-play</dd>
+        <dt>CONTROLS</dt><dd>Touch (portrait, one hand), keyboard, Xbox and PlayStation controllers</dd>
+        <dt>LANGUAGE</dt><dd>English</dd>
+        <dt>WEBSITE</dt><dd><a href="https://golffellas.victorianuestra.com/">golffellas.victorianuestra.com</a></dd>
+        <dt>SOURCE</dt><dd><a href="https://github.com/yourfavwhitemex/Golffellas">github.com/yourfavwhitemex/Golffellas</a></dd>
+      </dl>
+    </aside>
+    <div class="prose" id="about">
+      <h2>About</h2>
+      <p>GOLFFELLAS is a love letter to a weekend golf group. Ten real friends, from Big Jesse and Load to Pablo and Jerald, became pixel-art golfers, each with their own ratings, swing personality and a once-per-round special shot.</p>
+      <p>The game plays like a late-'90s arcade golf cabinet. You read the wind, pick a club and time a three-press swing on a power strip that ignites as you charge it: flames, embers and lightning, all the way to <b>LV.3 MAX</b>. Each hole opens as a tilted pixel diorama, and on the green a mini model shows you the break. The holes are desert golf: saguaros, washes, hardpan and a parking lot that's very much in play.</p>
+      <p>Then there's <b>Cart Dash</b>. All four golfers tee off at the same moment, jump in their carts and race to their balls. They grab item boxes, boost down the cart path and finish every hole on foot. Each stroke adds 30 seconds to your time, so the first one to hole out doesn't always win.</p>
+      <p>Everything runs in a single web page with no install and no account, and it's built to be played upright with one thumb.</p>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <h2>Features</h2>
+  <ul class="feat">
+    <li><b>Ten real golfers</b>Each crew member has five ratings, a playstyle and a signature special, like Heavy Roller, Sand Wizard or Clutch Mode.</li>
+    <li><b>Cart Dash</b>A simultaneous race mode with turbo, drifting, item boxes and bump-and-run chaos. Ranked on time plus strokes, in a Quick Race or a 3-hole Cup.</li>
+    <li><b>Arizona Desert Cup</b>A three-hole tournament against three CPU golfers, with a scorecard, medals and a stroll through the Back Lot.</li>
+    <li><b>Hole dioramas</b>Every hole opens as a tilted pixel model on an earth slab. It swings around before the camera flyover, so you see the tee, the hazard and the pin all at once.</li>
+    <li><b>Green Read</b>When you putt, a mini model of the green shows the slope, with downhill ticks and your aim line, so you can see the break before you stroke it.</li>
+    <li><b>Aura swing strip</b>A timing meter that powers up through three levels with flames, embers, lightning and a MAX burst.</li>
+    <li><b>One-handed portrait play</b>Designed for phones held upright, and it scales up to desktop and landscape.</li>
+    <li><b>Golf Adventure &amp; Practice</b>Ring challenges on real shot lines, plus any hole with any golfer.</li>
+    <li><b>Pick up and play</b>No download, no sign-in. Add it to your home screen and it runs full screen like an app.</li>
+    <li><b>Controller ready</b>Keyboard, Xbox and PlayStation prompts switch to whatever you last touched.</li>
+  </ul>
+</section>
+
+<section id="shots">
+  <h2>Screenshots</h2>
+  <div class="shots">
+    <figure style="margin:0"><a href="shots/01-title.png"><img src="shots/01-title-thumb.jpg" alt="Title screen" loading="lazy"></a><figcaption>Title screen</figcaption></figure>
+    <figure style="margin:0"><a href="shots/02-golfer-select.png"><img src="shots/02-golfer-select-thumb.jpg" alt="Golfer select" loading="lazy"></a><figcaption>Pick your golfer</figcaption></figure>
+    <figure style="margin:0"><a href="shots/11-hole-diorama.png"><img src="shots/11-hole-diorama-thumb.jpg" alt="Hole diorama intro" loading="lazy"></a><figcaption>Hole diorama</figcaption></figure>
+    <figure style="margin:0"><a href="shots/03-aura-swing.png"><img src="shots/03-aura-swing-thumb.jpg" alt="Swing strip at full power" loading="lazy"></a><figcaption>LV.3 MAX swing</figcaption></figure>
+    <figure style="margin:0"><a href="shots/04-ball-flight.png"><img src="shots/04-ball-flight-thumb.jpg" alt="Ball in flight with spin control" loading="lazy"></a><figcaption>Spin in flight</figcaption></figure>
+    <figure style="margin:0"><a href="shots/12-green-read.png"><img src="shots/12-green-read-thumb.jpg" alt="Green Read putting model" loading="lazy"></a><figcaption>Green Read</figcaption></figure>
+    <figure style="margin:0"><a href="shots/05-cart-dash-turbo.png"><img src="shots/05-cart-dash-turbo-thumb.jpg" alt="Cart Dash with turbo" loading="lazy"></a><figcaption>Cart Dash turbo</figcaption></figure>
+    <figure style="margin:0"><a href="shots/06-cart-dash-race.png"><img src="shots/06-cart-dash-race-thumb.jpg" alt="Racing to the green" loading="lazy"></a><figcaption>Race to the green</figcaption></figure>
+    <figure style="margin:0"><a href="shots/07-holed-out.png"><img src="shots/07-holed-out-thumb.jpg" alt="Holed out" loading="lazy"></a><figcaption>Holed out</figcaption></figure>
+    <figure style="margin:0"><a href="shots/08-race-results.png"><img src="shots/08-race-results-thumb.jpg" alt="Race results" loading="lazy"></a><figcaption>Time + strokes</figcaption></figure>
+  </div>
+  <div class="shots wide">
+    <figure style="margin:0"><a href="shots/13-landscape-diorama.png"><img src="shots/13-landscape-diorama-thumb.jpg" alt="Hole diorama on desktop" loading="lazy"></a><figcaption>Desktop: hole diorama</figcaption></figure>
+    <figure style="margin:0"><a href="shots/09-landscape-turbo.png"><img src="shots/09-landscape-turbo-thumb.jpg" alt="Landscape turbo boost" loading="lazy"></a><figcaption>Desktop: turbo battery</figcaption></figure>
+    <figure style="margin:0"><a href="shots/10-landscape-back-lot.png"><img src="shots/10-landscape-back-lot-thumb.jpg" alt="The Back Lot" loading="lazy"></a><figcaption>Desktop: the Back Lot</figcaption></figure>
+  </div>
+  <p style="color:var(--dim);font-size:14px;margin-top:12px">Tap any shot for the full-resolution PNG. Phone shots are 1170 px wide.</p>
+</section>
+
+<section id="cast">
+  <h2>The Crew</h2>
+  <div class="cast" id="castGrid"></div>
+</section>
+
+<section id="assets">
+  <h2>Logos &amp; Art</h2>
+  <div class="dl">
+    <a href="golffellas-presskit.zip" download><b>Everything (.zip)</b><span>Screenshots, key art, icon, crew sprites and fact sheet</span></a>
+    <a href="logo/golffellas-key-art.jpg" download><b>Key art</b><span>Portrait poster, 941 × 1672 JPG</span></a>
+    <a href="logo/golffellas-icon-1024.png" download><b>App icon</b><span>1024 × 1024 PNG</span></a>
+    <a href="factsheet.txt" download><b>Fact sheet</b><span>Plain text, ready to paste</span></a>
+  </div>
+</section>
+
+<section id="credits">
+  <h2>Credits</h2>
+  <div class="credits">
+    <p><b>Created by</b><br>yourfavwhitemex, with the GOLFFELLAS crew as themselves</p>
+    <p><b>Starring</b><br>Big Jesse, Brandon, Load, Eric, Weezy, Lil Jesse, Max, Matt, Pablo, Jerald</p>
+    <p><b>Music</b><br>Alex Rose, live at the Bluenote, Hoxton Square, London, 1996</p>
+    <p><b>Art &amp; audio packs</b><br>Kenney (CC0): Car Kit, Medals, UI Pack Adventure, Digital Audio, Impact Sounds</p>
+    <p><b>Libraries</b><br>Aura Clash UI and Sakuga VFX (MIT)</p>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  You may use the screenshots, key art, icon and crew sprites in coverage of GOLFFELLAS. GOLFFELLAS © 2026 yourfavwhitemex.
+</div></footer>
+
+<script>
+const CREW = [
+  ["Big Jesse",'big-jesse',"Heavy Roller","Big carry, steady hands. Swings like he owns the clubhouse.",[9,6,7,6,7]],
+  ["Brandon",'brandon',"Steady Line","Fairway finder. Rarely misses a target, never misses a joke.",[6,9,7,6,7]],
+  ["Load",'load',"Send It","Pure power. Point it somewhere wide and let it eat.",[10,5,7,5,8]],
+  ["Eric",'eric',"Picture Perfect","Smooth ball-striker with a silky stroke on the greens.",[7,8,6,8,6]],
+  ["Weezy",'weezy',"Sand Wizard","Short off the tee, pure magic within 60 yards.",[5,6,10,7,7]],
+  ["Lil Jesse",'lil-jesse',"Planned That","Sprays it off the tee, then chips and putts you to death.",[6,4,9,9,7]],
+  ["Max",'max',"Tilt Meter","Loaded with talent until the pressure shows up.",[9,7,8,7,4]],
+  ["Matt",'matt',"Lucky Kick","Scrambler. Never out of a hole, never out of a drink.",[7,5,9,6,8]],
+  ["Pablo",'pablo',"Dialed In","Laser accurate. Rangefinder is always out.",[6,10,6,7,6]],
+  ["Jerald",'jerald',"Clutch Mode","Ice in his veins. Best player when it matters most.",[7,7,5,6,10]]];
+const LBL = ['Power','Accuracy','Short Game','Putting','Nerves'];
+const g = document.getElementById('castGrid');
+CREW.forEach(([n, f, sp, d, st]) => {
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<div class="pic"><img src="cast/${f}.png" alt="${n}" loading="lazy"></div><h3>${n}</h3><span class="sp">★ ${sp.toUpperCase()}</span><p>${d}</p>` +
+    (st ? `<div class="bars">${st.map((v, i) => `<span>${LBL[i]}</span><span class="bar"><i style="width:${v * 10}%"></i></span>`).join('')}</div>` : '');
+  g.appendChild(c);
+});
+</script>
+</body>
+</html>

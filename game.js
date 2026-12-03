@@ -805,6 +805,22 @@ let [gcan, gctx] = cv(W, H), gimg = gctx.createImageData(W, H), g32 = new Uint32
    usual 288-row play band (the camera rig, meter and canvas HUD keep their band coordinates; the projection centre just moves down by OY).
    Whatever is left below the band sits under the thumb controls. */
 function setView(nw, nh = PH, oy = 0) { OY = oy; HC = HC0 + oy; if (nw === W && nh === H) return; W = nw; H = nh; [gcan, gctx] = cv(W, H); gimg = gctx.createImageData(W, H); g32 = new Uint32Array(gimg.data.buffer); const c = $('#cv'); c.width = W; c.height = H; ctx.imageSmoothingEnabled = false; }
+/* ---------- Pixel Plays look (after amirmushichge/pixel-plays, MIT): hue-shifted ramps (shadows drift violet, lights drift warm),
+   4x4 Bayer dither between closely spaced tones on the ground, and a split-tone grade over the whole scene. ---------- */
+const PPL = { on: true, bay: [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => Math.round((v + .5) / 16 * 16 - 8)), lut: null };
+function ppLut() { const L = new Uint32Array(4096), COOL = [46, 38, 84], WARM = [255, 232, 180];
+  for (let k = 0; k < 4096; k++) { let r = (k >> 8) * 17, g = (k >> 4 & 15) * 17, b = (k & 15) * 17; const l = (r * .3 + g * .59 + b * .11) / 255;
+    const kc = l < .5 ? (.5 - l) * .55 : 0, kw = l > .62 ? (l - .62) * .45 : 0, T = kc ? COOL : WARM, kk = kc || kw;
+    r += (T[0] - r) * kk; g += (T[1] - g) * kk; b += (T[2] - b) * kk; L[k] = rgb(r, g, b); }
+  return L; }
+function ppGround(row, py) { const L = PPL.lut || (PPL.lut = ppLut()), by = (py & 3) * 4, B = PPL.bay;
+  for (let px = 0, i = row; px < W; px++, i++) { const c = g32[i]; if (!c) continue; const d = B[by + (px & 3)];
+    const r = (c & 255) + d, g = (c >> 8 & 255) + d, b = (c >> 16 & 255) + d;
+    g32[i] = L[(r < 0 ? 0 : r > 255 ? 15 : r >> 4) << 8 | (g < 0 ? 0 : g > 255 ? 15 : g >> 4) << 4 | (b < 0 ? 0 : b > 255 ? 15 : b >> 4)]; } }
+function ppGrade() { if (!PPL.on) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighten'; ctx.fillStyle = 'rgb(40,30,72)'; ctx.fillRect(0, 0, W, H); // shadows never go black: they bottom out in violet
+  ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,214,150,.3)'; ctx.fillRect(0, 0, W, H); // warm light over everything
+  ctx.restore(); }
 function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-point steps per pixel)
   const { d, r, u } = B, horizon = HC - cam.f * Math.tan(cam.pitch), start = clamp(Math.floor(horizon) + 1, 0, H), C = COURSE, tex = C.tex, texIn = C.texIn, ed = C.edge, grd = C.grid, hg = C.hgt, dt = ART.dtile, tw = C.tw, th = C.th, x0 = C.x0, y0 = C.y0, cz = cam.z;
   g32.fill(0, 0, start * W);
@@ -823,6 +839,7 @@ function renderGround() { // mode-7 floor displaced by the heightmap (3 fixed-po
         } else g32[row + px] = tex[kk];
       } else g32[row + px] = dt[((iy & 127) << 7) | (ix & 127)];
     }
+    if (PPL.on) ppGround(row, py);
   }
   gctx.putImageData(gimg, 0, 0); return horizon;
 }
@@ -1026,6 +1043,7 @@ function drawHUD() {
     ctx.font = '22px "Lilita One", sans-serif'; const bw = Math.max(ctx.measureText(b.big).width, b.small ? b.small.length * 8 : 0) + 30;
     plate(W / 2 - bw / 2, 106, bw, b.small ? 50 : 34); chunk(b.big, W / 2, 110, 22, b.col || '#ffd23f'); if (b.small) txt(b.small, W / 2, 140, 8, '#fff', 'center'); ctx.globalAlpha = 1; }
   if (G.phase === 'flyover') drawFlyoverLabels();
+  if (p && G.mode !== 'dash' && !G.calib && ['aim', 'power', 'return'].includes(G.phase) && shotKind(p) === 'putt') try { drawGreenRead(p); } catch (e) { console.warn(e); }
 }
 function drawHUDBannerOnly() { const b = G.banner, a = clamp(b.t / .2, 0, 1) * clamp((b.life - b.t) / .3, 0, 1); ctx.globalAlpha = a; ctx.font = '16px "Press Start 2P", monospace'; const bw = Math.max(ctx.measureText(b.big).width, b.small ? b.small.length * 8 : 0) + 28;
   plate(W / 2 - bw / 2, 56, bw, b.small ? 46 : 32); txt(b.big, W / 2, 64, 16, b.col || '#ffd23f', 'center'); if (b.small) txt(b.small, W / 2, 86, 8, '#fff', 'center'); ctx.globalAlpha = 1; }
@@ -1298,16 +1316,17 @@ function beginFlyover(short) {
   G.flyKeys = [{ x: tee[0] - Math.sin(y1) * yd(30), y: tee[1] - Math.cos(y1) * yd(30), z: yd(55), yaw: y1, pitch: 40 * DEG, f: FOCAL },
     { x: hz.x - Math.sin(y2) * yd(55), y: hz.y - Math.cos(y2) * yd(55), z: yd(42), yaw: y2, pitch: 34 * DEG, f: FOCAL },
     { x: pin[0] - Math.sin(y2) * yd(38), y: pin[1] - Math.cos(y2) * yd(38), z: yd(22), yaw: y2, pitch: 30 * DEG, f: FOCAL }];
-  G.flyKeys.forEach(k => k.z += gz(k.x, k.y)); G.fly = short || settings.optFly === false ? 3.2 : 0; G.phase = 'flyover'; Object.assign(cam, G.flyKeys[0]); Object.assign(camT, cam); $('#bSkip').hidden = false;
-  if (G.auto || G.debug.skipFly) G.fly = 99;
+  G.flyKeys.forEach(k => k.z += gz(k.x, k.y)); G.fly = short || settings.optFly === false ? 3.2 : 0; G.dioT = short || settings.optFly === false ? -1 : 0; G.phase = 'flyover'; Object.assign(cam, G.flyKeys[0]); Object.assign(camT, cam); $('#bSkip').hidden = false;
+  if (G.auto || G.debug.skipFly) { G.fly = 99; G.dioT = -1; }
 }
 function updateFlyover(dt) {
+  if (G.dioT >= 0) { G.dioT += dt; if (G.dioT > DIO_LEN) G.dioT = -1; return; }
   G.fly += dt; const k = G.flyKeys, seg = 1.7, t = G.fly / seg;
   if (G.fly > seg * 2 + 1.2) { endFlyover(); return; }
   const i = Math.min(1, Math.floor(t)), f = smooth(clamp(t - i, 0, 1)), a = k[i], b = k[i + 1];
   cam.f = FOCAL; cam.x = lerp(a.x, b.x, f); cam.y = lerp(a.y, b.y, f); cam.z = lerp(a.z, b.z, f); cam.pitch = lerp(a.pitch, b.pitch, f); cam.yaw = a.yaw + angDiff(b.yaw - a.yaw) * f; Object.assign(camT, cam);
 }
-function endFlyover() { if (G.phase !== 'flyover') return; $('#bSkip').hidden = true; G.phase = 'pre'; nextTurn(); if (curP()) aimCamTarget(true); }
+function endFlyover() { G.dioT = -1; if (G.phase !== 'flyover') return; $('#bSkip').hidden = true; G.phase = 'pre'; nextTurn(); if (curP()) aimCamTarget(true); }
 function drawFlyoverLabels() {
   const h = hole(), a = clamp(G.fly / .3, 0, 1); ctx.globalAlpha = a;
   const hz = projG(h.hazard.x, h.hazard.y); if (hz && hz.y > 0 && hz.y < H) { ctx.font = '8px "Press Start 2P"'; const w = ctx.measureText(h.hazard.name).width + 10; plate(Math.round(hz.x - w / 2), Math.round(hz.y) - 26, w, 14); txt(h.hazard.name, hz.x, hz.y - 23, 8, '#ff8a3d', 'center'); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(Math.round(hz.x), Math.round(hz.y) - 12, 1, 10); }
@@ -1315,6 +1334,155 @@ function drawFlyoverLabels() {
   plate(W / 2 - Math.min(200, W / 2 - 4), 196, Math.min(400, W - 8), 46); txt((G.po ? 'SUDDEN DEATH · ' : '') + 'HOLE ' + h.n + ' · ' + h.name, W / 2, 202, 8, '#ffd23f', 'center');
   txt('PAR ' + h.par + ' · ' + Math.round(toYd(Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]))) + ' YD · WIND ' + wind().mph + ' MPH', W / 2, 215, 8, '#fff', 'center'); txt(h.blurb.toUpperCase(), W / 2, 228, 8, '#c9d6ff', 'center');
   ctx.globalAlpha = 1;
+}
+
+/* ---------- DIORAMA: tilted pixel model of the hole (intro) and of the green (putting read) ----------
+   Pixel Plays-style rules: fixed ~32° orthographic camera, terrain as a lit mesh with 4 light levels and 4x4 Bayer dithering,
+   shadows that shift toward violet and lights toward warm, dark edges where depth breaks, and the hole sitting on an earth slab. */
+const DIO = { sun: (() => { const v = [-.5, .42, .76], n = Math.hypot(...v); return v.map(c => c / n); })(), bayer: [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] };
+function dioModel(C, x0, y0, x1, y1, cs, exag, contour) { // grid mesh over a rectangle: heights, per-cell colour and per-triangle light
+  const nx = Math.max(2, Math.round((x1 - x0) / cs)), ny = Math.max(2, Math.round((y1 - y0) / cs)), sx = (x1 - x0) / nx, sy = (y1 - y0) / ny;
+  const hz = new Float32Array((nx + 1) * (ny + 1)); let lo = 1e9;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const v = gzC(C, x0 + i * sx, y0 + j * sy) * exag; hz[j * (nx + 1) + i] = v; if (v < lo) lo = v; }
+  const col = new Uint32Array(nx * ny), L = new Float32Array(nx * ny * 2), S = DIO.sun;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const cx = x0 + (i + .5) * sx, cy = y0 + (j + .5) * sy, ti = clamp(Math.floor((cx - C.x0) * TPM), 0, C.tw - 1), tj = clamp(Math.floor((cy - C.y0) * TPM), 0, C.th - 1);
+    let c = C.tex[tj * C.tw + ti];
+    if (contour) { const hh = gzC(C, cx, cy); if (Math.floor(hh / contour) % 2) c = dioMul(c, .9, .93, .9); }
+    col[j * nx + i] = c;
+    const a = hz[j * (nx + 1) + i], b = hz[j * (nx + 1) + i + 1], d = hz[(j + 1) * (nx + 1) + i], e = hz[(j + 1) * (nx + 1) + i + 1];
+    const lit = (gx, gy) => { const n = Math.hypot(gx, gy, 1); return clamp((-gx * S[0] - gy * S[1] + S[2]) / n, 0, 1); };
+    L[(j * nx + i) * 2] = lit((b - a) / sx, (d - a) / sy); L[(j * nx + i) * 2 + 1] = lit((e - d) / sx, (e - b) / sy);
+  }
+  return { nx, ny, sx, sy, x0, y0, x1, y1, hz, col, L, lo, exag, base: lo - Math.max(4, (x1 - x0 + y1 - y0) * .035) * (exag > 4 ? .35 : 1) };
+}
+function dioMul(c, r, g, b) { return ((c & 0xff000000) | (clamp(((c >>> 16) & 255) * b, 0, 255) << 16) | (clamp(((c >>> 8) & 255) * g, 0, 255) << 8) | clamp((c & 255) * r, 0, 255)) >>> 0; }
+function dioTone(c, l, px, py) { // 4 light levels picked with a Bayer threshold; dark levels lean violet, bright ones warm
+  const q = l * 3 + DIO.bayer[(py & 3) * 4 + (px & 3)] / 16 - .5, lv = clamp(Math.round(q), 0, 3);
+  return lv === 0 ? dioMul(c, .58, .52, .78) : lv === 1 ? dioMul(c, .8, .76, .9) : lv === 2 ? c : dioMul(c, 1.12, 1.07, .92);
+}
+function dioRender(Mo, Wd, Ht, th, el, opt = {}) { // -> { cv, P(x,y,z) screen projector, k }
+  if (!DIO.cv || DIO.cv.width !== Wd || DIO.cv.height !== Ht) { DIO.cv = document.createElement('canvas'); DIO.cv.width = Wd; DIO.cv.height = Ht; DIO.cx = DIO.cv.getContext('2d'); DIO.img = DIO.cx.createImageData(Wd, Ht); DIO.px = new Uint32Array(DIO.img.data.buffer); DIO.zb = new Float32Array(Wd * Ht); }
+  const px = DIO.px, zb = DIO.zb; px.fill(0); zb.fill(1e9);
+  const ct = Math.cos(th), st = Math.sin(th), se = Math.sin(el), ce = Math.cos(el), mx = (Mo.x0 + Mo.x1) / 2, my = (Mo.y0 + Mo.y1) / 2;
+  const U = (x, y) => (x - mx) * ct - (y - my) * st, V = (x, y) => (x - mx) * st + (y - my) * ct;
+  const nx = Mo.nx, ny = Mo.ny, NV = (nx + 1) * (ny + 1), su = new Float32Array(NV), sv = new Float32Array(NV), dz = new Float32Array(NV);
+  let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const k = j * (nx + 1) + i, x = Mo.x0 + i * Mo.sx, y = Mo.y0 + j * Mo.sy, u = U(x, y), v = V(x, y), z = Mo.hz[k];
+    su[k] = u; sv[k] = -v * se - z * ce; dz[k] = v * ce - z * se; if (u < a0) a0 = u; if (u > a1) a1 = u; const sb = -v * se - Mo.base * ce; b0 = Math.min(b0, sv[k]); b1 = Math.max(b1, sv[k], sb); }
+  const pad = opt.pad || 8, k = opt.k || Math.min((Wd - pad * 2) / (a1 - a0), (Ht - pad * 2 - (opt.top || 0)) / (b1 - b0)) * (opt.zoom || 1);
+  const ox = Wd / 2 - (a0 + a1) / 2 * k, oy = (opt.top || 0) + (Ht - (opt.top || 0)) / 2 - (b0 + b1) / 2 * k + (opt.dy || 0);
+  const X = new Float32Array(NV), Y = new Float32Array(NV); for (let q = 0; q < NV; q++) { X[q] = ox + su[q] * k; Y[q] = oy + sv[q] * k; }
+  const tri = (x1, y1, z1, x2, y2, z2, x3, y3, z3, c, l) => {
+    const minx = Math.max(0, Math.floor(Math.min(x1, x2, x3))), maxx = Math.min(Wd - 1, Math.ceil(Math.max(x1, x2, x3))), miny = Math.max(0, Math.floor(Math.min(y1, y2, y3))), maxy = Math.min(Ht - 1, Math.ceil(Math.max(y1, y2, y3)));
+    const d = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3); if (Math.abs(d) < 1e-6) return;
+    for (let py = miny; py <= maxy; py++) for (let qx = minx; qx <= maxx; qx++) { const cx = qx + .5, cy = py + .5;
+      const w1 = ((y2 - y3) * (cx - x3) + (x3 - x2) * (cy - y3)) / d, w2 = ((y3 - y1) * (cx - x3) + (x1 - x3) * (cy - y3)) / d, w3 = 1 - w1 - w2;
+      if (w1 < -1e-3 || w2 < -1e-3 || w3 < -1e-3) continue; const z = w1 * z1 + w2 * z2 + w3 * z3, o = py * Wd + qx;
+      if (z < zb[o]) { zb[o] = z; px[o] = dioTone(c, l, qx, py); } } };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1, c = Mo.col[j * nx + i], q = (j * nx + i) * 2;
+    tri(X[a], Y[a], dz[a], X[b], Y[b], dz[b], X[d], Y[d], dz[d], c, Mo.L[q]); tri(X[d], Y[d], dz[d], X[b], Y[b], dz[b], X[e], Y[e], dz[e], c, Mo.L[q + 1]); }
+  // earth slab under the edges: banded strata, lit by which way each wall faces
+  const wall = (ka, kb, lit) => { const xa = Mo.x0 + (ka % (nx + 1)) * Mo.sx, ya = Mo.y0 + Math.floor(ka / (nx + 1)) * Mo.sy, xb = Mo.x0 + (kb % (nx + 1)) * Mo.sx, yb = Mo.y0 + Math.floor(kb / (nx + 1)) * Mo.sy;
+    const va = V(xa, ya), vb = V(xb, yb), Ba = oy + (-va * se - Mo.base * ce) * k, Bb = oy + (-vb * se - Mo.base * ce) * k, za = va * ce - Mo.base * se, zb2 = vb * ce - Mo.base * se;
+    const h = Math.max(1, Math.max(Ba - Y[ka], Bb - Y[kb]));
+    const band = (yy, top) => { const f = (yy - top) / h; return f < .08 ? rgb(150, 92, 60) : f < .45 ? rgb(122, 66, 50) : f < .7 ? rgb(104, 54, 46) : rgb(84, 44, 44); };
+    const minx = Math.max(0, Math.floor(Math.min(X[ka], X[kb]))), maxx = Math.min(Wd - 1, Math.ceil(Math.max(X[ka], X[kb]))); if (maxx <= minx) return;
+    for (let qx = minx; qx <= maxx; qx++) { const t = clamp((qx + .5 - X[ka]) / (X[kb] - X[ka]), 0, 1), top = Y[ka] + (Y[kb] - Y[ka]) * t, bot = Ba + (Bb - Ba) * t, z = dz[ka] + (dz[kb] - dz[ka]) * t, zB = za + (zb2 - za) * t;
+      for (let py = Math.max(0, Math.floor(top)); py <= Math.min(Ht - 1, Math.ceil(bot)); py++) { const o = py * Wd + qx, zz = z + (zB - z) * clamp((py - top) / Math.max(1, bot - top), 0, 1) + .01;
+        if (zz < zb[o]) { zb[o] = zz; px[o] = dioTone(band(py, top), lit, qx, py); } } } };
+  const fwd = (ka, kb) => { const xa = Mo.x0 + (ka % (nx + 1)) * Mo.sx, ya = Mo.y0 + Math.floor(ka / (nx + 1)) * Mo.sy, xb = Mo.x0 + (kb % (nx + 1)) * Mo.sx, yb = Mo.y0 + Math.floor(kb / (nx + 1)) * Mo.sy;
+    const ex = xb - xa, ey = yb - ya, n = [ey, -ex], nl = Math.hypot(...n); return [n[0] / nl, n[1] / nl]; };
+  const sides = [[0, 0, 1, 0, nx], [nx, 0, 0, 1, ny], [nx, ny, -1, 0, nx], [0, ny, 0, -1, ny]]; // walk the rim counter-clockwise
+  for (const [i0, j0, di, dj, n] of sides) for (let s = 0; s < n; s++) { const ka = (j0 + dj * s) * (nx + 1) + i0 + di * s, kb = (j0 + dj * (s + 1)) * (nx + 1) + i0 + di * (s + 1);
+    const nn = fwd(ka, kb), toward = nn[0] * st + nn[1] * ct; if (toward > -.02) continue; // wall faces away from the camera
+    wall(ka, kb, clamp(.55 - nn[0] * DIO.sun[0] - nn[1] * DIO.sun[1], .1, 1)); }
+  const P = (x, y, z) => { const u = U(x, y), v = V(x, y); return { x: ox + u * k, y: oy + (-v * se - z * Mo.exag * ce) * k, d: v * ce - z * Mo.exag * se }; };
+  const put = (x, y, c, d) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= Wd || y >= Ht) return; const o = y * Wd + x; if (d === undefined || d <= zb[o] + .8) { px[o] = c; if (d !== undefined) zb[o] = Math.min(zb[o], d - .5); } };
+  if (opt.objs) opt.objs(P, put, k);
+  // outline: dark pixels wherever the model meets the backdrop or the depth jumps (cliffs, slab corners)
+  const out = new Uint8Array(Wd * Ht), jump = Math.max(.6, 2.2 / k);
+  for (let y = 0; y < Ht; y++) for (let x = 0; x < Wd; x++) { const o = y * Wd + x; if (px[o]) continue;
+    if ((x > 0 && px[o - 1]) || (x < Wd - 1 && px[o + 1]) || (y > 0 && px[o - Wd]) || (y < Ht - 1 && px[o + Wd])) out[o] = 1; }
+  for (let y = 1; y < Ht; y++) for (let x = 1; x < Wd; x++) { const o = y * Wd + x; if (!px[o] || !px[o - Wd] || out[o]) continue; if (zb[o] - zb[o - Wd] > jump * 4) out[o - Wd] = 2; }
+  for (let o = 0; o < Wd * Ht; o++) if (out[o] === 1) px[o] = rgb(28, 14, 30); else if (out[o] === 2) px[o] = dioMul(px[o], .55, .5, .7);
+  DIO.cx.putImageData(DIO.img, 0, 0); return { cv: DIO.cv, P, k };
+}
+function dioSprites(C, hole, extra) { // tiny pixel props for the model; heights in model metres, scaled by k
+  return (P, put, k) => {
+    const s = Math.max(1, k);
+    for (const o of C.objs) { const p = P(o.x, o.y, o.gz != null ? o.gz : gzC(C, o.x, o.y)); if (p.x < -4 || p.y < -20) continue;
+      if (o.k === 'cactus') { const h = Math.max(2, Math.round(o.h * s * .55)), g = rgb(36, 104, 58), hi = rgb(84, 158, 82); for (let i = 0; i < h; i++) { put(p.x, p.y - i, g, p.d); put(p.x + 1, p.y - i, hi, p.d); }
+        if (h > 4) { const ay = p.y - Math.round(h * .55); put(p.x - 1, ay, g, p.d); put(p.x - 2, ay, g, p.d); put(p.x - 2, ay - 1, g, p.d); put(p.x + 2, ay + 1, g, p.d); put(p.x + 3, ay + 1, hi, p.d); put(p.x + 3, ay, hi, p.d); } }
+      else if (o.k === 'tree' || o.k === 'shrub') { const r = o.k === 'tree' ? Math.max(1, Math.round((o.r || 3) * s * .45)) : Math.max(1, Math.round(s * .8)), cy = p.y - (o.k === 'tree' ? Math.round((o.top || 6) * s * .45) : r);
+        for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r + 1) put(p.x + xx, cy + yy, (xx + yy) < 0 ? rgb(108, 150, 70) : rgb(64, 104, 52), p.d);
+        if (o.k === 'tree') for (let i = 0; i < p.y - cy - r; i++) put(p.x, p.y - i, rgb(92, 62, 42), p.d); }
+      else if (o.k === 'rock' || o.k === 'ledge') { const r = Math.max(1, Math.round(s * .9)); for (let yy = -r; yy <= 0; yy++) for (let xx = -r; xx <= r; xx++) put(p.x + xx, p.y + yy, xx < 0 ? rgb(168, 110, 80) : rgb(124, 76, 62), p.d); }
+      else if (o.k === 'mesa') { const w = Math.max(2, Math.round((o.w || 8) * s * .5)), h = Math.max(2, Math.round(o.h * s * .5)); for (let yy = 0; yy < h; yy++) for (let xx = -w; xx <= w; xx++) put(p.x + xx, p.y - yy, yy > h - 2 ? rgb(196, 112, 76) : xx < 0 ? rgb(160, 84, 64) : rgb(122, 62, 56), p.d); }
+      else if (o.k === 'truck' || o.k === 'cart') { const c = o.k === 'cart' ? rgb(236, 236, 226) : [rgb(214, 70, 60), rgb(70, 130, 210), rgb(236, 200, 80), rgb(230, 230, 230)][(o.v || 0) % 4], w = Math.max(1, Math.round(s * (o.k === 'cart' ? 1 : 1.6)));
+        for (let yy = 0; yy < w + 1; yy++) for (let xx = -w; xx <= w; xx++) put(p.x + xx, p.y - yy, yy === w ? dioMul(c, 1.1, 1.1, 1.1) : c, p.d); }
+      else if (o.k === 'ocotillo') { const h = Math.max(2, Math.round(o.h * s * .5)); for (let i = 0; i < h; i++) { put(p.x - (i >> 2), p.y - i, rgb(70, 96, 54), p.d); put(p.x + (i >> 2), p.y - i, rgb(70, 96, 54), p.d); } }
+    }
+    const t = hole.tee; [-1.2, 1.2].forEach(dx => { const q = P(t[0] + dx * 2, t[1], gzC(C, t[0], t[1])); put(q.x, q.y, rgb(255, 255, 255), q.d); put(q.x, q.y - 1, rgb(226, 58, 70), q.d); });
+    const f = P(hole.pin[0], hole.pin[1], gzC(C, hole.pin[0], hole.pin[1])), fh = Math.max(7, Math.round(2.4 * s * 1.4));
+    put(f.x, f.y + 1, rgb(10, 10, 14), f.d); put(f.x + 1, f.y + 1, rgb(10, 10, 14), f.d);
+    for (let i = 0; i < fh; i++) put(f.x, f.y - i, rgb(250, 250, 250), f.d - .1);
+    const fw = Math.max(3, Math.round(fh * .5)); for (let yy = 0; yy < Math.ceil(fw * .6); yy++) for (let xx = 1; xx <= fw - yy; xx++) put(f.x + xx, f.y - fh + 1 + yy, yy === 0 ? rgb(255, 110, 90) : rgb(226, 40, 40), f.d - .1);
+    if (extra) extra(P, put, k);
+  };
+}
+function dioBounds(C, h) { // playable footprint (everything that isn't plain desert/out of bounds) plus a margin
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const st = 4;
+  for (let j = 0; j < C.th; j += st) for (let i = 0; i < C.tw; i += st) { const t = C.grid[j * C.tw + i]; if (t === T.DESERT || t === T.OB || t === T.ROCK) continue; const x = C.x0 + i / TPM, y = C.y0 + j / TPM; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  [h.tee, h.pin].forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  const m = 18, cb = [C.x0 + 1, C.y0 + 1, C.x0 + C.tw / TPM - 1, C.y0 + C.th / TPM - 1]; return [Math.max(cb[0], x0 - m), Math.max(cb[1], y0 - m), Math.min(cb[2], x1 + m), Math.min(cb[3], y1 + m)];
+}
+/* Hole intro: the model swings around for a few seconds before the camera flyover. */
+const DIO_LEN = 3.6;
+function dioIntroModel() { const C = COURSE, h = hole(); if (C.dioM && C.dioM.hi === G.holeIdx) return C.dioM.m; const b = dioBounds(C, h), L = Math.max(b[2] - b[0], b[3] - b[1]);
+  const m = dioModel(C, b[0], b[1], b[2], b[3], Math.max(1.6, L / 120), 2.2); C.dioM = { hi: G.holeIdx, m }; return m; }
+function dioSafe() { const r = $('#cv').getBoundingClientRect(), k = W / Math.max(1, r.width), tb = $('#topbtns'), ct = $('#controls');
+  const top = tb && tb.offsetParent ? Math.ceil((tb.getBoundingClientRect().bottom - r.top) * k) + 4 : 4;
+  let bot = H; if (ct && ct.offsetParent) { const c = ct.getBoundingClientRect(); if (c.top > r.top + r.height * .45) bot = Math.floor((c.top - r.top) * k) - 2; }
+  return { top: clamp(top, 0, H * .3), bot: clamp(bot, H * .5, H) }; }
+function drawDioIntro() {
+  const h = hole(), t = G.dioT, m = dioIntroModel(), a = Math.atan2(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]), port = H > W * 1.15;
+  const base = port ? a : a - Math.PI / 2, sweep = settings.reduce ? 0 : -.55 + 1.1 * smooth(clamp(t / DIO_LEN, 0, 1)), rise = settings.reduce ? 0 : (1 - smooth(clamp(t / .45, 0, 1))) * 40;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1e1527'); g.addColorStop(.55, '#3a2148'); g.addColorStop(1, '#7a2f52'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 2) if ((y >> 1) % 7 === 0) { ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(0, y, W, 1); }
+  const sf = dioSafe(), tH = port ? 48 : 22, top = sf.top + tH + (port ? 26 : 22), R = dioRender(m, W, Math.round(sf.bot), base + sweep, 31 * DEG, { top, pad: port ? 10 : 14, dy: rise, zoom: 1 + .04 * smooth(clamp(t / DIO_LEN, 0, 1)),
+    objs: dioSprites(COURSE, h, (P, put) => G.order.forEach(i => { const q = G.players[i]; if (!q || q.holed) return; const p = P(q.x, q.y, gz(q.x, q.y)); put(p.x, p.y - 1, rgb(255, 255, 255), p.d); }) ) });
+  ctx.globalAlpha = clamp(t / .25, 0, 1) * clamp((DIO_LEN - t) / .25 + .2, 0, 1); ctx.drawImage(R.cv, 0, 0);
+  const lab = (x, y, z, s, col) => { const p = R.P(x, y, z); ctx.font = '8px "Press Start 2P"'; const w = ctx.measureText(s).width + 10, lx = clamp(Math.round(p.x - w / 2), 2, W - w - 2), ly = Math.round(p.y) - 30;
+    ctx.fillStyle = 'rgba(28,14,30,.85)'; ctx.fillRect(Math.round(p.x), ly + 14, 1, Math.max(0, Math.round(p.y) - ly - 18)); plate(lx, ly, w, 14); txt(s, lx + w / 2, ly + 3, 8, col, 'center'); };
+  if (t > .5) { lab(h.pin[0], h.pin[1], gz(h.pin[0], h.pin[1]) + 2.6, 'PIN', '#ffd23f'); lab(h.tee[0], h.tee[1], gz(h.tee[0], h.tee[1]), 'TEE', '#fff'); if (h.hazard && t > .9) lab(h.hazard.x, h.hazard.y, gz(h.hazard.x, h.hazard.y), h.hazard.name, '#ff8a3d'); }
+  const pw = Math.min(W - 8, 400), ty = Math.round(sf.top) + 2, yds = Math.round(toYd(Math.hypot(h.pin[0] - h.tee[0], h.pin[1] - h.tee[1]))); plate(W / 2 - pw / 2, ty, pw, tH);
+  txt((G.po ? 'SUDDEN DEATH · ' : '') + 'HOLE ' + h.n + ' · ' + h.name, W / 2, ty + 5, 8, '#ffd23f', 'center');
+  if (port) { txt('PAR ' + h.par + ' · ' + yds + ' YD', W / 2, ty + 19, 8, '#fff', 'center'); txt('WIND ' + wind().mph + ' MPH', W / 2, ty + 32, 8, '#c9d6ff', 'center'); }
+  else txt('PAR ' + h.par + ' · ' + yds + ' YD · WIND ' + wind().mph + ' MPH', W / 2, ty + 25, 8, '#fff', 'center');
+  ctx.globalAlpha = 1;
+}
+/* Green read: while putting, a small tilted model of the green around the ball and cup, heights exaggerated, with height bands and fall-line ticks. */
+const GREAD = { key: '', cv: null, P: null };
+function drawGreenRead(p) {
+  const C = COURSE, h = hole(), port = isPort(), pw = port ? Math.min(150, Math.round(W * .44)) : 150, ph = Math.round(pw * .78), mx = W - 6 - pw, my = port ? 62 : 56;
+  const key = [G.holeIdx, p.x.toFixed(2), p.y.toFixed(2), G.aim.toFixed(3), (G.tgt || 0).toFixed(1), pw].join(':');
+  if (GREAD.key !== key) { GREAD.key = key;
+    const cx = (p.x + h.pin[0]) / 2, cy = (p.y + h.pin[1]) / 2, r = Math.max(4.5, Math.hypot(h.pin[0] - p.x, h.pin[1] - p.y) / 2 + 3);
+    const m = dioModel(C, cx - r, cy - r, cx + r, cy + r, r / 24, 5, .035); m.base = m.lo - r * .14;
+    const F = [Math.sin(G.aim), Math.cos(G.aim)], D = clamp(G.tgt || 3, .5, r * 2);
+    const yawS = Math.round(G.aim / (Math.PI / 2)) * Math.PI / 2, R = dioRender(m, pw, ph, yawS, 50 * DEG, { pad: 5, top: 4, objs: (P, put, k) => {
+      for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const x = cx + i * r / 3.4, y = cy + j * r / 3.4; if (typeAtC(C, x, y) !== T.GREEN) continue; const g = gradC(C, x, y), s = Math.hypot(g[0], g[1]); if (s < .004) continue;
+        const L = Math.min(1.6, .5 + s * 40) * r / 22 * 3, a = P(x, y, gzC(C, x, y)), b = P(x - g[0] / s * L, y - g[1] / s * L, gzC(C, x - g[0] / s * L, y - g[1] / s * L)), n = Math.max(2, Math.round(Math.hypot(b.x - a.x, b.y - a.y)));
+        for (let q = 0; q <= n; q++) put(a.x + (b.x - a.x) * q / n, a.y + (b.y - a.y) * q / n, q === n ? rgb(255, 255, 255) : rgb(206, 236, 190), a.d); }
+      const n = 40; for (let q = 0; q <= n; q++) { if (q % 4 > 1) continue; const x = p.x + F[0] * D * q / n, y = p.y + F[1] * D * q / n, a = P(x, y, gzC(C, x, y)); put(a.x, a.y, rgb(255, 230, 110), a.d - .5); put(a.x + 1, a.y, rgb(255, 230, 110), a.d - .5); }
+      const c = P(h.pin[0], h.pin[1], gzC(C, h.pin[0], h.pin[1])); put(c.x, c.y, rgb(8, 8, 12)); put(c.x + 1, c.y, rgb(8, 8, 12)); put(c.x, c.y + 1, rgb(8, 8, 12)); put(c.x + 1, c.y + 1, rgb(8, 8, 12));
+      for (let i = 2; i < 12; i++) put(c.x, c.y - i, rgb(250, 250, 250)); for (let yy = 0; yy < 3; yy++) for (let xx = 1; xx <= 5 - yy; xx++) put(c.x + xx, c.y - 11 + yy, rgb(226, 40, 40));
+      const b = P(p.x, p.y, gzC(C, p.x, p.y)); for (let yy = -4; yy <= 0; yy++) for (let xx = -2; xx <= 2; xx++) { const edge = Math.abs(xx) === 2 || yy === -4 || yy === 0; if (Math.abs(xx) === 2 && (yy === -4 || yy === 0)) continue; put(b.x + xx, b.y - 1 + yy, edge ? rgb(28, 14, 30) : xx + yy < -2 ? rgb(255, 255, 255) : rgb(214, 220, 236)); } } });
+    if (!GREAD.cv || GREAD.cv.width !== pw) { GREAD.cv = document.createElement('canvas'); GREAD.cv.width = pw; GREAD.cv.height = ph; }
+    const gx = GREAD.cv.getContext('2d'); gx.clearRect(0, 0, pw, ph); gx.fillStyle = '#20263a'; gx.fillRect(0, 0, pw, ph); gx.drawImage(R.cv, 0, 0); }
+  plate(mx - 2, my - 2, pw + 4, ph + 4); ctx.drawImage(GREAD.cv, mx, my); txt('GREEN READ', mx + 4, my + ph - 11, 8, '#ffd23f');
 }
 
 /* ---------- hole end, playoffs, final ---------- */
@@ -2037,7 +2205,7 @@ function tick(now) {
   Snd.meter((G.phase === 'power' || G.phase === 'return') && !paused && $('#game').classList.contains('on') ? clamp(M.u, 0, 1) : -1);
   const on = $('#game').classList.contains('on') && COURSE;
   if (on && !paused) { const n = G.speed > 1 ? G.speed : 1; for (let i = 0; i < n; i++) { if (BL.on) { updateBacklot(dt); if (G.banner) { G.banner.t += dt; if (G.banner.t > G.banner.life) G.banner = null; } } else update(dt); } }
-  if (on && BL.on) { drawBacklot(); if (G.banner) drawHUDBannerOnly(); } else if (on) draw(); else if ($('#title').classList.contains('on')) drawTitle(now / 1000);
+  if (on && BL.on) { drawBacklot(); ppGrade(); if (G.banner) drawHUDBannerOnly(); } else if (on) draw(); else if ($('#title').classList.contains('on')) drawTitle(now / 1000);
   requestAnimationFrame(tick);
 }
 function update(dt) {
@@ -2076,6 +2244,7 @@ function lookAtResult() { // show where it ended (or the relief marker)
   Object.assign(camT, { x: tx - F[0] * fr.back, y: ty - F[1] * fr.back, z: fr.hc + gz(tx, ty), yaw, pitch: fr.pitch, f: fr.f });
 }
 function draw() {
+  if (G.phase === 'flyover' && G.dioT >= 0) { try { drawDioIntro(); return; } catch (e) { console.warn(e); G.dioT = -1; } }
   basis(); const sk = !settings.reduce && G.shake > 0 ? G.shake : 0; ctx.setTransform(1, 0, 0, 1, Math.round((Math.random() - .5) * sk * 2), Math.round((Math.random() - .5) * sk * 2)); drawWorld(); const p = curP();
   if (p && G.phase !== 'flyover' && G.phase !== 'pre') {
     if (['flight', 'result', 'swing'].includes(G.phase) && ball.trail && ball.trail.length) drawTrail(ball.trail);
@@ -2086,6 +2255,7 @@ function draw() {
   drawRings(); if (G.calib) drawCalibration(); drawFx(); if (G.flash > 0) { ctx.fillStyle = `rgba(255,250,230,${G.flash})`; ctx.fillRect(0, 0, W, H); }
   if (G.range && p && p.name === 'Pablo' && G.phase === 'aim') drawRangefinder(p);
   try { drawItemFx(); } catch (e) { }
+  ppGrade();
   ctx.setTransform(1, 0, 0, 1, 0, OY); drawHUD(); drawReact(); drawSpecialPlate(); drawCallout(); drawSpinPrompt(); updateHud();
   if (G.mode === 'dash') try { dashSpeedLines(); dashHud(); } catch (e) { console.warn(e); }
 }
@@ -2491,7 +2661,7 @@ function bind() {
     { const im = $('#poster'), on = () => document.body.classList.add('posterOn'); if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on, { once: true }); }
     bind(); syncToggles(); layout(); skButtons(); show('title'); $('#loading').remove(); setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
     requestAnimationFrame(t => { last = t; tick(t); });
-    window.__cpo = { get DASH() { return DASH; }, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
+    window.__cpo = { PPL, get DASH() { return DASH; }, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
       swingProbe: () => { const p = curP(); return { launched: M.launched, animT: M.launchAnimT, cue: M.cue, frame: REAR[p.name].frames[rearFrame(p)].pose, phase: G.phase }; },
       camCheck: () => { const p = curP(), F = [Math.sin(G.aim), Math.cos(G.aim)]; return { lie: SURF[p.lie].name, pin: +pinDistP(p).toFixed(1), camToTarget: +Math.hypot(cam.x - camT.x, cam.y - camT.y, cam.z - camT.z).toFixed(2), camBehindBall: +(((p.x - cam.x) * F[0] + (p.y - cam.y) * F[1])).toFixed(1), ballScreenY: (() => { basis(); const q = projG(p.x, p.y); return q ? +(q.y / H).toFixed(2) : null; })() }; },
