@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-aura-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -160,7 +160,6 @@ body.land #walk .cb{background:rgba(19,32,63,.5)}
 body.port #walk{width:100%;padding:12px 14px;background:#1b0f24;border-top:2px solid #3a2448;flex:1}
 body.walking #controls{display:none}
 body.calib #controls,body.calib #hud .ll{display:none}
-body.aura .plainT,body.aura .plainH{display:none}body:not(.aura) #auraToggles,body:not(.aura) aura-hold,body:not(.aura) #setupOpts,body:not(.aura) #auraToast,body:not(.aura) .finalAura aura-button{display:none}
 .leaders{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
 .leaders .card{min-height:170px}
 #phud{display:none}
@@ -290,7 +289,6 @@ body.port #controls,body.port #walk,body.port #phud{background:#2a1d36}
 .pr.wide{width:44px;height:22px}
 body:not([data-input=touch]) .pr[style*=url]{display:block}
 #swing,.cb,#bSpecial,.btn,#sprint,.ib{position:relative}
-#auraToast{visibility:hidden}#auraToast.show{visibility:visible}
 #swing .pr{right:-6px;bottom:-6px;width:32px;height:32px}#swing .pr.wide{width:52px;height:26px;right:-14px;bottom:-10px}
 .cb .pr,#bSpecial .pr{right:-9px;top:-11px}.cb .pr.wide,#bSpecial .pr.wide{right:-16px;top:-12px}
 .btn .pr{right:-10px;top:-12px}
@@ -302,16 +300,7 @@ body:not([data-input=touch]) .pr[style*=url]{display:block}
 #padNote{font-family:var(--chunk);font-size:15px;color:#fff;background:var(--panel2);border:2px solid var(--panelEdge);border-radius:10px;padding:6px 12px;display:inline-flex;gap:8px;align-items:center;pointer-events:none}
 #padNote img{height:26px}
 /* Aura Clash controls sit in the menus at a smaller size */
-.auraRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;justify-items:center}
-.auraRow aura-toggle{zoom:.5;display:block;margin:-40px 0 -54px}.auraRow .at{display:flex;flex-direction:column;align-items:center}.auraRow .at span{font-family:var(--chunk);font-size:15px;color:#fff;background:var(--panel2);border:2px solid var(--panelEdge);border-radius:8px;padding:2px 10px;position:relative;z-index:2}
-.ov aura-hold{zoom:.62;display:block;margin:-60px auto -60px}
-#auraToast{position:absolute;left:50%;top:6%;transform:translateX(-50%);zoom:.62;pointer-events:none;z-index:6}
-#auraToast aura-toast{pointer-events:none}
-#setupOpts aura-checkbox{zoom:.72;display:block;margin:-46px auto -46px}
-#loading aura-meter{zoom:.8;width:440px;max-width:94vw;display:block;margin:-30px 0 -40px}
 .finalAura{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px}
-.finalAura aura-copy{zoom:.62;width:520px;max-width:100%}
-.foot{align-items:center}.foot aura-button{zoom:.62;margin:-80px -22px -80px -10px}
 
 #titleCrew{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 /* Options from the title reuse the pause menu */
@@ -337,7 +326,7 @@ body.port #controls,body.port #walk{position:absolute;left:0;right:0;bottom:0;fl
 body.port #bSkip{top:auto;bottom:calc(var(--ctlH) + 10px);left:auto;right:12px;z-index:4}
 body.port #dlg{position:absolute;top:auto;bottom:calc(var(--ctlH) + 12px);left:10px;right:10px;width:auto;transform:none;z-index:6}
 body.port #tFull{display:none!important}
-body:not(.aura) .logo .l2{letter-spacing:.14em;white-space:nowrap;font-size:clamp(13px,3.6vw,26px)}
+.logo .l2{letter-spacing:.14em;white-space:nowrap;font-size:clamp(13px,3.6vw,26px)}
 
 /* timing strip: same language as the Aura power gauge (ink outline, rounded pill, glossy fills, chunky caps), drawn crisp in HTML */
 #tbar{position:absolute;left:0;top:0;z-index:2;display:none;pointer-events:none;--h:14px;font-family:var(--chunk)}
@@ -493,10 +482,54 @@ body.port #dashCtl .dk.turbo{min-width:64px;height:76px}
 body.reduce #tbar .tb-fx{display:none}
 .detail .big{background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
 .detail .big canvas{image-rendering:pixelated}
+
+/* ===== '96 pixel pieces (replace the Aura Clash widgets) ===== */
+.foot{align-items:center}
+#loading small{font-family:var(--px);font-size:11px;color:var(--gold);letter-spacing:.1em}
+#loadBar{--p:0;position:relative;width:min(320px,80vw);height:22px;margin:14px 0 6px;border:3px solid #17121f;background:#221c33;box-shadow:0 4px 0 #17121f,inset 0 3px 0 rgba(0,0,0,.35)}
+#loadBar .lb-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p) * 1%);background:repeating-linear-gradient(90deg,#3fd04a 0 10px,#2fa83a 10px 12px);box-shadow:inset 0 3px 0 #8dff7a;transition:width .25s steps(6)}
+#loadBar .lb-ball{position:absolute;top:-14px;left:calc(var(--p) * 1% - 6px);width:12px;height:12px;background:#fff;box-shadow:0 0 0 2px #17121f,inset -3px -3px 0 #c9cfdd;transition:left .25s steps(6);animation:lbHop .5s steps(2) infinite}
+#loadBar::after{content:"";position:absolute;right:4px;top:-30px;width:2px;height:30px;background:#fff;box-shadow:2px 0 0 #17121f}
+#loadBar::before{content:"";position:absolute;right:-8px;top:-30px;width:10px;height:8px;background:#ff3a1a;box-shadow:0 0 0 2px #17121f}
+@keyframes lbHop{50%{transform:translateY(-3px)}}
+body.reduce #loadBar .lb-ball{animation:none}
+#setupOpts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;text-align:left;font-family:var(--chunk);font-size:15px;letter-spacing:.3px;color:#fff;background:var(--panel2);border:3px solid var(--panelEdge);border-radius:10px;box-shadow:0 3px 0 var(--panelEdge);cursor:pointer}
+.opt::before{content:"";flex:none;width:20px;height:20px;background:#17121f;box-shadow:inset 0 0 0 2px #5a6178}
+.opt[aria-pressed=true]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M7 2h2v2H8v1H7v1H6v1H5v1H3V7H2V6H1V4h2v1h1v1h1V5h1V4h1z'/%3E%3C/svg%3E") center/16px 16px no-repeat,#3fd04a;box-shadow:inset 0 0 0 2px #17121f}
+.opt[aria-pressed=true]{border-color:#2a8a34}
+.opt[aria-pressed=false]{color:#aab0c0}
+.opt:active{transform:translateY(3px);box-shadow:0 0 0 var(--panelEdge)}
+.opt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#pxToast{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:6;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:2px;min-width:min(78%,340px);max-width:92%;padding:8px 14px 10px;background:#17121f;border:3px solid #ffd23f;box-shadow:0 0 0 3px #17121f,6px 6px 0 rgba(0,0,0,.4);text-align:center}
+#pxToast.show{display:flex;animation:pxSlam .32s steps(4)}
+#pxToast b{font-family:var(--px);font-weight:400;font-size:12px;color:#ffd23f;letter-spacing:.08em}
+#pxToast span{font-family:var(--vt);font-size:20px;line-height:1.05;color:#fff}
+@keyframes pxSlam{0%{transform:translateX(-50%) scale(1.6);opacity:0}50%{transform:translateX(-50%) scale(.92);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+body.reduce #pxToast.show{animation:none}
+/* swing strip: square pixel pill, arcade type, no level tag until it means something */
+#tbar .tb-pill{border-radius:3px}
+#tbar .tb-t,#tbar .tb-n{border-radius:0}#tbar .tb-t::after{border-radius:0}
+#tbar .tb-lab,#tbar .tb-club,#tbar .tb-lv,#tbar .tb-n3{font-family:var(--px);font-style:normal}
+#tbar .tb-lab{font-size:max(10px,calc(var(--fs) * .85));letter-spacing:.06em}
+#tbar .tb-club{font-size:max(9px,calc(var(--fs) * .72));border-radius:0;padding:3px 6px}
+#tbar .tb-lv{font-size:calc(var(--fs) * .75)}
+#tbar .tb-n3{font-size:calc(var(--h) * .5)}
+#tbar:not(.l1):not(.l2):not(.l3) .tb-lv{visibility:hidden}
+/* phone: keep the action row in reach while the screen scrolls */
+#setup .wrap>.foot,#select .wrap>.foot{position:sticky;bottom:0;z-index:5;margin:16px calc(-1 * clamp(14px,3vw,32px)) calc(-1 * clamp(14px,3vw,32px));padding:12px clamp(14px,3vw,32px) max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(42,29,54,0),#2a1d36 14px);justify-content:center}
+@media (max-width:520px){#setup .wrap>.foot .btn,#select .wrap>.foot .btn{flex:1;padding:12px 10px;font-size:15px}#select .wrap>.foot #selLock{flex:1 1 100%;order:-1}}
+.step .lbl{font-family:var(--chunk);font-size:19px;line-height:1.15;letter-spacing:.3px}
+.step .lbl .muted{display:block;font-family:var(--vt);font-size:17px!important;letter-spacing:0;margin-top:2px}
+.step .lbl br{display:none}
+#wipe{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none;image-rendering:pixelated;display:none}
+.holes li .tag{flex:none}
+body[data-input=touch] #ctlLegend{display:none}
+.toggle{font-size:20px;gap:12px}
 </style>
 </head>
 <body data-input="kb">
-<div id="loading"><span>Loading the Desert Cup…</span><aura-meter value="0" label="Loading the course"></aura-meter></div>
+<div id="loading"><span>Loading the Desert Cup…</span><div id="loadBar" role="progressbar" aria-label="Loading the course" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><i class="lb-fill"></i><i class="lb-ball"></i></div><small id="loadPct">0%</small></div>
 
 <section id="title" class="screen" aria-label="Title">
   <div id="posterBg" aria-hidden="true"></div><img id="poster" src="ui/poster.jpg" alt="Cart Path Only: Arizona. The crew watches Big Jesse tee off on a desert course." decoding="async">
@@ -534,7 +567,7 @@ body.reduce #tbar .tb-fx{display:none}
         <div class="step"><span class="lbl">Human players<br><span class="muted" style="font-size:18px">Share this device, pass between shots</span></span><button class="sb" id="hMinus" aria-label="Fewer human players">−</button><span class="v" id="hVal">1</span><button class="sb" id="hPlus" aria-label="More human players">+</button></div>
         <div class="step"><span class="lbl">CPU golfers<br><span class="muted" style="font-size:18px">Optional opponents</span></span><button class="sb" id="cMinus" aria-label="Fewer CPU golfers">−</button><span class="v" id="cVal">1</span><button class="sb" id="cPlus" aria-label="More CPU golfers">+</button></div>
         <p class="muted" id="fieldNote" style="margin:12px 0 0"></p>
-        <h3 style="margin-top:16px">Options</h3><div id="setupOpts"><aura-checkbox items="Hole flyovers|Back Lot walk|Crew voice lines|Include Back Lot items"></aura-checkbox></div>
+        <h3 style="margin-top:16px">Options</h3><div id="setupOpts"><button class="opt" data-k="optFly" aria-pressed="true">Hole flyovers</button><button class="opt" data-k="optLot" aria-pressed="true">Back Lot walk</button><button class="opt" data-k="optVoice" aria-pressed="true">Crew voice lines</button><button class="opt" data-k="optItems" aria-pressed="true">Back Lot items</button></div>
       </div>
       <div class="plate box">
         <h3>Arizona Desert Cup</h3>
@@ -569,7 +602,7 @@ body.reduce #tbar .tb-fx{display:none}
       <div class="hp ll"><b id="hPlayer">PABLO</b><span id="hClub">7 IRON</span><small id="hInfo"></small><small id="hSp"></small><div id="hFx" class="hfx"></div></div>
     </div>
     <div id="topbtns"><button class="ib" id="bScore">CARD</button><button class="ib" id="bFF" aria-pressed="false" title="Fast-forward CPU shots">FF</button><button class="ib" id="bReset" hidden>RESET</button><button class="ib" id="bMute" aria-pressed="false" title="Mute all sound">SND</button><button class="ib" id="bMenu">MENU</button></div>
-    <div id="auraToast" aria-live="polite"><aura-toast heading="SPECIAL"></aura-toast></div>
+    <div id="pxToast" aria-live="polite"><b>SPECIAL</b><span></span></div>
     <div id="dlg" hidden><div class="who" id="dlgWho"></div><div id="dlgTxt"></div><div class="ch" id="dlgCh"></div></div>
     <button class="btn alt" id="bSkip" hidden>Skip ▶▶</button>
   </div>
@@ -600,8 +633,7 @@ body.reduce #tbar .tb-fx{display:none}
   <button class="btn alt" id="dsBack">Back</button></div></div>
 <div class="ov" id="ovDash"><div id="dashRes"></div></div>
 <div class="ov" id="ovMenu"><div class="plate"><h2 id="menuH">Paused</h2><div class="menu">
-  <div class="auraRow" id="auraToggles"><div class="at"><aura-toggle data-k="sfx" label="SOUND FX"></aura-toggle><span>Sound effects</span></div><div class="at"><aura-toggle data-k="music" label="MUSIC"></aura-toggle><span>Music</span></div><div class="at"><aura-toggle data-k="mute" label="MUTE ALL"></aura-toggle><span>Mute everything</span></div><div class="at"><aura-toggle data-k="reduce" label="REDUCE MOTION"></aura-toggle><span>Reduce motion</span></div></div>
-  <div class="toggle plainT">Sound effects <button class="ib" id="mSfx" aria-pressed="true">ON</button></div>
+    <div class="toggle plainT">Sound effects <button class="ib" id="mSfx" aria-pressed="true">ON</button></div>
   <div class="toggle plainT">Music <button class="ib" id="mMus" aria-pressed="true">ON</button></div>
   <div class="toggle plainT">Mute everything <button class="ib" id="mMute" aria-pressed="false">OFF</button></div>
   <div class="toggle plainT">Reduce motion (no ball tracking, no shake) <button class="ib" id="mReduce" aria-pressed="false">OFF</button></div>
@@ -610,13 +642,12 @@ body.reduce #tbar .tb-fx{display:none}
   <button class="btn alt" id="mFull" hidden>Full screen</button>
   <button class="btn alt" id="mPractice">Practice this hole</button>
   <button class="btn alt" id="mExitPr" hidden>Exit practice, back to the Cup</button>
-  <button class="btn alt plainH" id="mQuit">Save &amp; quit to title</button><aura-hold id="holdQuit" label="HOLD: SAVE &amp; QUIT"></aura-hold></div></div></div>
+  <button class="btn alt plainH" id="mQuit">Save &amp; quit to title</button></div></div></div>
 <div class="ov" id="ovHand"><div class="plate hand"><div class="hp"><img id="handImg" alt=""></div><div><h2 id="handH">Hand it to …</h2><p id="handTxt"></p><button class="btn big" id="handGo">I'm ready</button></div></div></div>
 <div class="ov" id="ovScore"><div class="plate"><h2 id="scTitle">Scorecard</h2><div id="scBody"></div><div class="foot"><button class="btn" id="scClose">Close</button></div></div></div>
-<div class="ov" id="ovResume"><div class="plate"><h2>Tournament in progress</h2><p id="resumeTxt"></p><aura-hold id="holdNew" label="HOLD FOR A NEW CUP"></aura-hold><div class="foot"><button class="btn alt plainH" id="rNew">New tournament</button><button class="btn" id="rGo">Resume</button></div></div></div>
+<div class="ov" id="ovResume"><div class="plate"><h2>Tournament in progress</h2><p id="resumeTxt"></p><div class="foot"><button class="btn alt plainH" id="rNew">New tournament</button><button class="btn" id="rGo">Resume</button></div></div></div>
 
 <script src="vendor/sakuga-vfx/core.js"></script>
 <script src="game.js"></script>
-<script type="module" src="vendor/aura-clash/aura-clash.js"></script>
 </body>
 </html>

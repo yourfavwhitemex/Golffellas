@@ -1,7 +1,8 @@
 GOLFFELLAS · Cart Path Only: Arizona — third-party assets
 - Kenney "Medals", "UI Pack Adventure", "Digital Audio", "Impact Sounds" — CC0 1.0 (www.kenney.nl). Licenses in ui/medals, ui/adv, sfx.
 - Kenney "Car Kit" — CC0 1.0 (www.kenney.nl), parked cars pre-rendered to sprites/cars. License in sprites/cars.
-- Aura Clash UI (finktheartist) — MIT, vendor/aura-clash/LICENSE.txt
+- Aura Clash UI (finktheartist) — MIT, vendor/aura-clash/LICENSE.txt (level-up sounds only; the menus now use the game's own pixel widgets)
+- Screen dissolve: original canvas code, idea from Universal Transition Shader (cashew-olddew); no code copied
 - Sakuga VFX (finktheartist) — MIT, vendor/sakuga-vfx/LICENSE.txt
 - PVFX Foundry effects (CC0) — vfx/LICENSE-pvfx-foundry.txt
 - Control icons (ui/icons): original art made for this game.
