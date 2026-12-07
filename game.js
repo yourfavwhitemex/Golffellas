@@ -68,15 +68,15 @@ const Snd = {
     s.connect(fl); fl.connect(g); g.connect(out || this.sfx); s.start(t);
   },
   smp: {}, loadSamples() { if (this.smpLoading || !this.ctx) return; this.smpLoading = true; // special-move stings: Aura Clash UI samples (MIT), crushed to lo-fi mono
-    ['sp-arm', 'sp-fire', 'sp-off', 'sp-tilt', 'sp-kick', 'sp-check', 'k-pickup', 'k-boost', 'k-super', 'k-item', 'k-count', 'k-go', 'k-crash', 'k-bump', 'k-door', 'k-cactus', 'k-path', 'k-medal'].forEach(k => fetch('sfx/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => this.ctx.decodeAudioData(a)).then(b => { this.smp[k] = b; }).catch(() => {})); },
+    ['sp-arm', 'sp-fire', 'sp-off', 'sp-tilt', 'sp-kick', 'sp-check', 'k-pickup', 'k-boost', 'k-super', 'k-item', 'k-count', 'k-go', 'k-crash', 'k-bump', 'k-door', 'k-cactus', 'k-path', 'k-medal', 'hap-drop', 'hap-land', 'hap-win', 'hap-shine'].forEach(k => fetch('sfx/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => this.ctx.decodeAudioData(a)).then(b => { this.smp[k] = b; }).catch(() => {})); },
   loadAura() { if (this.auraLoaded || !this.ctx) return; this.auraLoaded = true; [['aLv1', 'lv1-ignite'], ['aLv2', 'lv2-overclock'], ['aLv3', 'lv3-max']].forEach(([k, f]) => fetch('vendor/aura-clash/sounds/' + f + '.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => this.ctx.decodeAudioData(a)).then(b => { this.smp[k] = b; }).catch(() => {})); },
   sample(k, v = .7) { const b = this.smp[k]; if (!b) return false; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(this.sfx); s.start(); return true; },
   play(n) {
     if (!this.ctx || !settings.sfx || settings.mute || G.mute) return; this.loadSamples(); this.loadAura();
     const SM = { spArm: 'sp-arm', spFire: 'sp-fire', spOff: 'sp-off', spTilt: 'sp-tilt', spKick: 'sp-kick', spCheck: 'sp-check', // Kenney Digital Audio + Impact Sounds (CC0)
-      pickup: 'k-pickup', boost: 'k-boost', super: 'k-super', kitem: 'k-item', dcount: 'k-count', dgo: 'k-go', crash: 'k-crash', bump: 'k-bump', door: 'k-door', cactus: 'k-cactus', path: 'k-path', medal: 'k-medal' };
+      pickup: 'k-pickup', boost: 'k-boost', super: 'k-super', kitem: 'k-item', dcount: 'k-count', dgo: 'k-go', crash: 'k-crash', bump: 'k-bump', door: 'k-door', cactus: 'k-cactus', path: 'k-path', medal: 'k-medal', hapDrop: 'hap-drop', hapLand: 'hap-land', hapWin: 'hap-win', hapShine: 'hap-shine' }; // HAP 8-Bit SFX (Hunter Audio Production)
     if ((n === 'aLv1' || n === 'aLv2' || n === 'aLv3') && this.sample(n, .55)) return; if (n === 'aLv1' || n === 'aLv2' || n === 'aLv3') n = 'lock';
-    if (SM[n] && this.sample(SM[n], n === 'crash' || n === 'bump' ? .55 : .7)) return; n = ({ super: 'boost', kitem: 'spArm', dcount: 'tick', dgo: 'cheer', crash: 'clack', bump: 'clack', door: 'ui', medal: 'par' })[n] || n;
+    if (SM[n] && this.sample(SM[n], n === 'crash' || n === 'bump' ? .55 : .7)) return; n = ({ hapDrop: 'swoosh', hapLand: 'clack', hapWin: 'pickup', hapShine: 'pickup', super: 'boost', kitem: 'spArm', dcount: 'tick', dgo: 'cheer', crash: 'clack', bump: 'clack', door: 'ui', medal: 'par' })[n] || n;
     const T = this.tone.bind(this), N = this.noise.bind(this);
     ({ ui: () => { N(.018, .45, 3600, 2200); T(170, .05, 'triangle', .32, -60); T(1240, .022, 'square', .05); }, // keycap clack
       hover: () => T(1760, .022, 'square', .035), pop: () => { T(520, .06, 'square', .09, 380); T(988, .06, 'square', .07, 0, .05); }, back: () => { T(740, .06, 'square', .09, -320); T(440, .07, 'square', .07, -160, .05); },
@@ -1154,7 +1154,7 @@ function launch(shot) {
   ball.putt = !!shot.putt; Snd.play(shot.putt ? 'putt' : 'hit'); impactFx(p, shot);
   if (G.mode === 'dash' && DASH.on) { const r = DASH.racers[G.cur]; if (r) { dashOnLaunch(r, ball); r.lastStand = { x: p.prevX, y: p.prevY }; } }
   if (G.shotKind === 'full' && !G.practice) { if (p.hazy > 0) p.hazy--; if (p.focus > 0) p.focus = 0; } // item effects spend on committed full swings; putts and practice don't count
-  G.shotSpecial = null; G.spTrail = null; if (shot.special) { p.specialUsed = true; p.armed = false; G.shotSpecial = shot.special; specialFx(p, shot); } // charge spent at launch; saved with this shot's result in finishShot
+  G.shotSpecial = null; G.spTrail = null; if (shot.special) { p.specialUsed = true; p.armed = false; G.shotSpecial = shot.special; specialFx(p, shot); if (!G.auto) revealCard(p.name, ((p.g.special && p.g.special.name) || 'SPECIAL').toUpperCase(), SPECIAL[shot.special].col, { dur: 2.1 }); } // charge spent at launch; saved with this shot's result in finishShot
   if (shot.tag && shot.tag !== 'PURE') banner(shot.tag + '!', null, .9, '#ff8a5a');
   if (!p.human || G.auto) G.cpuSpin = G.cpu && G.cpu.spin && !ball.spin ? { dir: G.cpu.spin, at: shot.T * (.35 + Math.random() * .3) } : null;
   G.phase = 'flight'; M.launched = true; G.relief = null;
@@ -1192,7 +1192,7 @@ function settle() {
 function finishShot() { try { reactToShot(curP()); } catch (e) { console.warn(e); } if (G.debug.onSettle) G.debug.onSettle(curP()); saveTournament(); }
 function scoreName(s, par) { const d = s - par; if (s === 1) return 'ACE!!'; return { '-3': 'ALBATROSS!', '-2': 'EAGLE!', '-1': 'BIRDIE!', 0: 'PAR', 1: 'BOGEY', 2: 'DOUBLE BOGEY', 3: 'TRIPLE BOGEY' }[d] || '+' + d; }
 function scoreBanner(p, pre) { const par = hole().par, d = p.strokes - par; if (!pre) Snd.play('cup'); setTimeout(() => { Snd.play(d < 0 ? 'cheer' : d === 0 ? 'par' : 'bad'); if (d >= 2) Snd.play('groan'); }, 350);
-  banner(scoreName(p.strokes, par), (pre ? pre + ' · ' : '') + p.name.toUpperCase() + ' CARDS ' + p.strokes, 2.2, d < 0 ? '#7dff6a' : d === 0 ? '#ffd23f' : '#ff8a5a'); }
+  banner(scoreName(p.strokes, par), (pre ? pre + ' · ' : '') + p.name.toUpperCase() + ' CARDS ' + p.strokes, 2.2, d < 0 ? '#7dff6a' : d === 0 ? '#ffd23f' : '#ff8a5a'); if (d < 0 && !G.auto) revealCard(p.name, scoreName(p.strokes, par).replace(/!+$/, ''), '#7dff6a', { dur: 2.3 }); }
 function banner(big, small, life = 1.4, col) { G.banner = { big, small, life, t: 0, col }; }
 
 /* ---------- turns ---------- */
@@ -1483,6 +1483,102 @@ function drawGreenRead(p) {
     if (!GREAD.cv || GREAD.cv.width !== pw) { GREAD.cv = document.createElement('canvas'); GREAD.cv.width = pw; GREAD.cv.height = ph; }
     const gx = GREAD.cv.getContext('2d'); gx.clearRect(0, 0, pw, ph); gx.fillStyle = '#20263a'; gx.fillRect(0, 0, pw, ph); gx.drawImage(R.cv, 0, 0); }
   plate(mx - 2, my - 2, pw + 4, ph + 4); ctx.drawImage(GREAD.cv, mx, my); txt('GREEN READ', mx + 4, my + ph - 11, 8, '#ffd23f');
+}
+
+/* ---------- REVEAL CARDS: slot-symbol style golfer cards with Idle, Landing and Win animations ----------
+   Idle: breathing portrait, shine sweep, corner twinkles.  Landing: drops in, squashes, white flash, shock ring, sparks, shake.
+   Win: rotating rays, gold pulse, rising sparkles and confetti, flashing banner.  Sounds: HAP 8-Bit SFX (licensed for use in games). */
+const RV = { list: [], crop: {} };
+const rvEase = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3), rvIn = t => clamp(t, 0, 1) ** 2;
+function rvPortrait(name) { // head-and-shoulders crop of the golfer's front sprite, cached per golfer
+  if (RV.crop[name]) return RV.crop[name]; const s = SPR[name]; if (!s) return null; const im = s.fullImg || (s.fullImg = Object.assign(new Image(), { src: s.src })); if (!im.complete || !im.naturalWidth) return null;
+  const c = document.createElement('canvas'); c.width = 84; c.height = 92; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 22, 0, 84, 92, 0, 0, 84, 92); return (RV.crop[name] = c);
+}
+function rvStar(x, X, Y, r, col) { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y - r), 1, r * 2 + 1); x.fillRect(Math.round(X - r), Math.round(Y), r * 2 + 1, 1); if (r > 2) { x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 3, 3); } }
+/* draw one card centred at (cx, cy), w x h.  o: { name, label, col, t (s since shown), land (s since landing began, or null), win (s since win began, or null), body: fn(x, ix, iy, iw, ih) to draw the portrait yourself } */
+function drawRevealCard(x, cx, cy, w, h, o) {
+  const t = o.t || 0, col = o.col || '#ffd23f', W2 = Math.round(w), H2 = Math.round(h);
+  let dy = 0, sx = 1, sy = 1, flash = 0, shake = 0;
+  if (o.land != null && o.land < .7) { const L = o.land; if (L < .32) dy = -(1 - rvIn(L / .32)) * (cy + h); else { const k = (L - .32) / .38; sy = 1 - .16 * Math.sin(Math.min(1, k * 1.6) * Math.PI) * (1 - k); sx = 1 + (1 - sy) * .8; flash = Math.max(0, 1 - (L - .32) / .16); shake = Math.max(0, 1 - k * 2) * 3; } }
+  let pulse = 0; if (o.win != null) { pulse = Math.sin(Math.min(1, o.win / .35) * Math.PI) * .1 + Math.sin(o.win * 9) * .015 * Math.min(1, o.win); sx *= 1 + pulse; sy *= 1 + pulse; }
+  else if (!settings.reduce) sy *= 1 + Math.sin(t * 2.4) * .008;
+  const ox = shake ? Math.round((Math.random() - .5) * shake * 2) : 0, oy = shake ? Math.round((Math.random() - .5) * shake) : 0;
+  x.save(); x.imageSmoothingEnabled = false; x.translate(Math.round(cx + ox), Math.round(cy + dy + oy + h / 2)); x.scale(sx, sy); x.translate(0, -h / 2);
+  const L = -W2 / 2, T = -H2 / 2;
+  // win: rays and glow behind the card
+  if (o.win != null && !settings.reduce) { const a = clamp(o.win / .25, 0, 1), R = Math.max(w, h) * 1.15; x.save(); x.globalAlpha = .55 * a; x.rotate(o.win * .9);
+    for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? 'rgba(255,214,90,.55)' : 'rgba(255,140,60,.35)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 13); x.closePath(); x.fill(); }
+    x.restore(); x.globalAlpha = .5 * a; x.fillStyle = col; x.fillRect(L - 4, T - 4, W2 + 8, H2 + 8); x.globalAlpha = 1; }
+  // frame: ink, steel band, gold corner caps, rivets
+  x.fillStyle = '#140a1c'; x.fillRect(L - 2, T, W2 + 4, H2); x.fillRect(L, T - 2, W2, H2 + 4);
+  const st = x.createLinearGradient(0, T, 0, T + H2); st.addColorStop(0, '#e8eef8'); st.addColorStop(.18, '#9aa6c0'); st.addColorStop(.5, '#5c6784'); st.addColorStop(.82, '#8d99b6'); st.addColorStop(1, '#3c4460');
+  x.fillStyle = st; x.fillRect(L, T, W2, H2);
+  const b = Math.max(4, Math.round(w * .07)), iL = L + b, iT = T + b, iW = W2 - b * 2, iH = H2 - b * 2;
+  x.fillStyle = '#140a1c'; x.fillRect(iL - 1, iT - 1, iW + 2, iH + 2);
+  const bg = x.createLinearGradient(0, iT, 0, iT + iH); bg.addColorStop(0, '#2b1d48'); bg.addColorStop(.55, '#b2405a'); bg.addColorStop(.8, '#f08a44'); bg.addColorStop(1, '#ffc35a'); x.fillStyle = bg; x.fillRect(iL, iT, iW, iH);
+  // backdrop pattern: faint pixel grid lines like a circuit board
+  x.fillStyle = 'rgba(255,255,255,.06)'; for (let yy = iT + 3; yy < iT + iH; yy += 6) x.fillRect(iL, yy, iW, 1); for (let xx = iL + 3; xx < iL + iW; xx += 8) x.fillRect(xx, iT, 1, iH * .6);
+  // sun disc
+  x.fillStyle = 'rgba(255,214,110,.85)'; x.beginPath(); x.arc(0, iT + iH * .62, iW * .34, Math.PI, 0); x.fill();
+  // portrait
+  x.save(); x.beginPath(); x.rect(iL, iT, iW, iH); x.clip();
+  if (o.body) o.body(x, iL, iT, iW, iH);
+  else { const P = rvPortrait(o.name); if (P) { const k = Math.min(iW / P.width, (iH * .86) / P.height) * 1.08, pw = Math.round(P.width * k), ph = Math.round(P.height * k), bob = settings.reduce ? 0 : Math.round(Math.sin(t * 2.4) * 1);
+    x.drawImage(P, Math.round(-pw / 2), Math.round(iT + iH - ph - iH * .1 + bob), pw, ph); } }
+  // shine sweep (idle every 2.6 s, win every 0.9 s)
+  if (!settings.reduce) { const per = o.win != null ? .9 : 2.6, ph = ((t % per) / per) * 2.4 - .7, sx0 = iL + ph * iW; x.globalAlpha = .55; x.fillStyle = '#fff';
+    x.beginPath(); x.moveTo(sx0, iT); x.lineTo(sx0 + iW * .16, iT); x.lineTo(sx0 + iW * .16 - iH * .5, iT + iH); x.lineTo(sx0 - iH * .5, iT + iH); x.closePath(); x.fill();
+    x.globalAlpha = .3; x.beginPath(); x.moveTo(sx0 + iW * .22, iT); x.lineTo(sx0 + iW * .27, iT); x.lineTo(sx0 + iW * .27 - iH * .5, iT + iH); x.lineTo(sx0 + iW * .22 - iH * .5, iT + iH); x.closePath(); x.fill(); x.globalAlpha = 1; }
+  x.restore();
+  // banner with the label
+  const bh = Math.max(12, Math.round(h * .16)), by = T + H2 - bh - Math.round(b * .4), fs = Math.max(6, Math.min(10, Math.floor((W2 - 10) / Math.max(6, (o.label || '').length) / .95)));
+  x.fillStyle = '#140a1c'; x.fillRect(L - 6, by - 1, W2 + 12, bh + 2);
+  const bb = x.createLinearGradient(0, by, 0, by + bh); bb.addColorStop(0, '#5aa8ff'); bb.addColorStop(.5, '#2463c8'); bb.addColorStop(1, '#173a86'); x.fillStyle = bb; x.fillRect(L - 5, by, W2 + 10, bh);
+  x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(L - 5, by, W2 + 10, 1);
+  const flashOn = o.win != null && Math.floor(o.win * 8) % 2 === 0;
+  x.font = fs + 'px "Press Start 2P", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#140a1c'; x.fillText(o.label || '', 1, by + bh / 2 + 2); x.fillStyle = flashOn ? '#fff' : col; x.fillText(o.label || '', 0, by + bh / 2 + 1);
+  // gold corner caps and rivets
+  const cp = Math.max(5, Math.round(w * .12)); x.fillStyle = '#ffcf4a';
+  [[L, T, 1, 1], [L + W2, T, -1, 1], [L, T + H2, 1, -1], [L + W2, T + H2, -1, -1]].forEach(([X, Y, ux, uy]) => { x.fillStyle = '#140a1c'; x.fillRect(X - (ux < 0 ? cp + 1 : 1), Y - (uy < 0 ? 3 : 1), cp + 2, 4); x.fillRect(X - (ux < 0 ? 3 : 1), Y - (uy < 0 ? cp + 1 : 1), 4, cp + 2);
+    x.fillStyle = '#ffcf4a'; x.fillRect(X - (ux < 0 ? cp : 0), Y - (uy < 0 ? 2 : 0), cp, 2); x.fillRect(X - (ux < 0 ? 2 : 0), Y - (uy < 0 ? cp : 0), 2, cp); });
+  x.fillStyle = '#e8eef8'; [[L + b / 2, T + H2 * .35], [L + W2 - b / 2, T + H2 * .35]].forEach(([X, Y]) => { x.fillRect(Math.round(X) - 1, Math.round(Y) - 1, 2, 2); });
+  // landing flash
+  if (flash > 0) { x.globalAlpha = flash; x.fillStyle = '#fff'; x.fillRect(L - 2, T - 2, W2 + 4, H2 + 4); x.globalAlpha = 1; }
+  x.restore();
+  // corner twinkles (idle) — outside the transform so they stay crisp
+  if (!settings.reduce && o.land == null || (o.land != null && o.land > .7)) { const ph = (t * 1.3) % 4, k = Math.floor(ph), f = ph - k, r = Math.round(Math.sin(f * Math.PI) * 3);
+    if (r > 0) { const pts = [[cx - w / 2 + 2, cy - h / 2 + 3], [cx + w / 2 - 3, cy - h / 2 + 8], [cx + w / 2 - 4, cy + h / 2 - 18], [cx - w / 2 + 4, cy + h / 2 - 22]]; rvStar(x, pts[k][0], pts[k][1], r, '#fff'); } }
+}
+/* particles for landing and win bursts, in the same coordinate space as the card */
+function rvBurst(R, cx, cy, w, h, kind) {
+  const P = R.parts || (R.parts = []);
+  if (kind === 'land') { for (let i = 0; i < 18; i++) { const a = Math.PI + Math.random() * Math.PI, v = 50 + Math.random() * 90; P.push({ x: cx + (Math.random() - .5) * w, y: cy + h / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 20, life: .5 + Math.random() * .3, t: 0, c: Math.random() < .5 ? '#fff' : '#ffd23f', s: 1 + (Math.random() * 2 | 0) }); } R.ring = 0; }
+  else for (let i = 0; i < 34; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 60 + Math.random() * 120, conf = i % 3 === 0;
+    P.push({ x: cx + (Math.random() - .5) * w * .6, y: cy - h * .1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 + Math.random() * .8, t: 0, g: conf ? 90 : 40, c: conf ? ['#e23a46', '#5aa8ff', '#7dff6a', '#ffd23f', '#fff'][i % 5] : (Math.random() < .5 ? '#fff' : '#ffe27a'), s: conf ? 2 : 1, star: !conf }); }
+}
+function rvParts(x, R, dt) { const P = R.parts || []; for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t > p.life) { P.splice(i, 1); continue; } p.vy += (p.g || 160) * dt; p.vx *= 1 - dt * 1.5; p.x += p.vx * dt; p.y += p.vy * dt;
+    x.globalAlpha = clamp(1.4 - p.t / p.life * 1.4, 0, 1); if (p.star && p.s) rvStar(x, p.x, p.y, (p.t * 10 | 0) % 3 ? 1 : 2, p.c); else { x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); } } x.globalAlpha = 1;
+  if (R.ring != null) { R.ring += dt; const k = R.ring / .45; if (k < 1) { x.strokeStyle = `rgba(255,255,255,${1 - k})`; x.lineWidth = 2; x.beginPath(); x.ellipse(R.cx, R.cy + R.h / 2, R.w * (.4 + k * .9), 4 + k * 8, 0, 0, Math.PI * 2); x.stroke(); } else R.ring = null; } }
+/* In-game reveals: a card drops in, lands, then plays its win cycle, without pausing play */
+function revealCard(name, label, col, opts = {}) {
+  if (settings.reduce && !opts.force) { return; }
+  RV.list = RV.list.filter(r => r.name !== name); RV.list.push({ name, label, col: col || '#ffd23f', t: 0, dur: opts.dur || 2.2, win: opts.win !== false, landed: false, won: false });
+  if (RV.list.length > 2) RV.list.shift(); Snd.play('hapDrop');
+}
+function drawReveals(dt) {
+  if (!RV.list.length) return; const port = isPort();
+  RV.list.forEach((R, i) => { R.t += dt; });
+  RV.list = RV.list.filter(R => R.t < R.dur);
+  RV.list.forEach((R, i) => {
+    const w = Math.round(Math.min(port ? 116 : 104, W * .42)), h = Math.round(w * 1.22), cx = Math.round(W / 2 + (RV.list.length > 1 ? (i - .5) * (w + 14) : 0)), cy = Math.round((port ? OY + PH * .2 : PH * .42) + h / 2 - (port ? 0 : h / 2));
+    R.cx = cx; R.cy = cy; R.w = w; R.h = h;
+    if (!R.landed && R.t >= .32) { R.landed = true; rvBurst(R, cx, cy, w, h, 'land'); Snd.play('hapLand'); shake(3); }
+    if (R.win && !R.won && R.t >= .75) { R.won = true; rvBurst(R, cx, cy, w, h, 'win'); Snd.play('hapWin'); }
+    const out = R.t > R.dur - .25 ? (R.dur - R.t) / .25 : 1; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp(out, 0, 1);
+    if (R.t > R.dur - .25) { ctx.translate(cx, cy); const s = .6 + .4 * out; ctx.scale(s, s); ctx.translate(-cx, -cy); }
+    drawRevealCard(ctx, cx, cy, w, h, { name: R.name, label: R.label, col: R.col, t: R.t, land: R.t, win: R.won ? R.t - .75 : null });
+    rvParts(ctx, R, dt); ctx.restore();
+  });
 }
 
 /* ---------- hole end, playoffs, final ---------- */
@@ -2258,6 +2354,7 @@ function draw() {
   ppGrade();
   ctx.setTransform(1, 0, 0, 1, 0, OY); drawHUD(); drawReact(); drawSpecialPlate(); drawCallout(); drawSpinPrompt(); updateHud();
   if (G.mode === 'dash') try { dashSpeedLines(); dashHud(); } catch (e) { console.warn(e); }
+  { const now = performance.now(), dt = Math.min(.05, ((now - (RV.last || now)) / 1000) * (G.ff ? 1 : 1)); RV.last = now; try { drawReveals(dt); } catch (e) { console.warn(e); } }
 }
 
 /* ---------- title scene ---------- */
@@ -2349,18 +2446,31 @@ function renderSelect() {
 }
 const FS_IMG = {}; let selAnimName = null, selAnimT0 = 0, selAnimRaf = 0;
 function selAnimStart(name) { // idle front sprite, then the golfer's front swing every few seconds
-  selAnimName = name; selAnimT0 = performance.now(); const fg = FRONT_SWING && FRONT_SWING.golfers.find(g => g.name === name);
+  if (selAnimName !== name || !SELFX.landed) { selAnimT0 = performance.now(); SELFX.landed = false; Snd.play('hapDrop'); } SELFX.won = false; selAnimName = name; const fg = FRONT_SWING && FRONT_SWING.golfers.find(g => g.name === name);
   if (fg && !FS_IMG[name]) { const im = new Image(); im.onload = () => { FS_IMG[name] = im; }; im.src = 'sprites/' + fg.sheet; }
   if (!selAnimRaf) { const loop = () => { selAnimRaf = 0; const c = document.getElementById('selAnim'); if (!c || !$('#select').classList.contains('on')) return; drawSelAnim(c); selAnimRaf = requestAnimationFrame(loop); }; selAnimRaf = requestAnimationFrame(loop); }
 }
-function drawSelAnim(c) {
-  const x = c.getContext('2d'), name = selAnimName, s = SPR[name], fg = FRONT_SWING && FRONT_SWING.golfers.find(g => g.name === name), im = FS_IMG[name]; x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
+let selWin = null; const SELFX = { parts: [], last: 0 };
+function drawSelAnim(c) { // the golfer sits in a reveal card: lands when focused, idles, plays its win cycle on Lock in
+  const x0 = c.getContext('2d'), now = performance.now(), dt = Math.min(.05, (now - (SELFX.last || now)) / 1000); SELFX.last = now; x0.clearRect(0, 0, c.width, c.height);
+  const g = ROSTER.find(r => r.name === selAnimName), land = (now - selAnimT0) / 1000, win = selWin && selWin.name === selAnimName ? (now - selWin.t0) / 1000 : null, w = c.width - 22, h = c.height - 14;
+  if (land >= .32 && !SELFX.landed) { SELFX.landed = true; Object.assign(SELFX, { cx: c.width / 2, cy: c.height / 2, w, h }); rvBurst(SELFX, c.width / 2, c.height / 2, w, h, 'land'); Snd.play('hapLand'); }
+  if (win != null && !SELFX.won) { SELFX.won = true; rvBurst(SELFX, c.width / 2, c.height / 2, w, h, 'win'); }
+  drawRevealCard(x0, c.width / 2, c.height / 2, w, h, { name: selAnimName, label: g && g.special && g.special.name ? g.special.name.toUpperCase() : String(selAnimName || '').toUpperCase(), col: g && g.special && SPECIAL[g.special.id] ? SPECIAL[g.special.id].col : '#ffd23f', t: land, land: settings.reduce ? null : land, win,
+    body: (bx, iL, iT, iW, iH) => { bx.save(); bx.translate(iL + iW / 2 - 75, iT + iH - 186); drawSelSprite(bx); bx.restore(); } });
+  rvParts(x0, SELFX, dt);
+}
+function drawSelSprite(x) {
+  const name = selAnimName, s = SPR[name], fg = FRONT_SWING && FRONT_SWING.golfers.find(g => g.name === name), im = FS_IMG[name]; x.imageSmoothingEnabled = false;
   const cyc = (performance.now() - selAnimT0) % 3600, feetY = 190;
   if (fg && im && cyc > 1600 && !settings.reduce) { let t = cyc - 1600, i = 0; while (i < fg.frames.length - 1 && t > fg.frames[i].durationMs) { t -= fg.frames[i].durationMs; i++; }
     const f = fg.frames[i], pv = FRONT_SWING.pivot, k = .8; x.drawImage(im, f.x, f.y, f.width, f.height, Math.round(75 - pv.x * k), Math.round(feetY - pv.y * k), Math.round(f.width * k), Math.round(f.height * k)); }
   else { const im2 = s.fullImg || (s.fullImg = Object.assign(new Image(), { src: s.src })); const k = .95; if (im2.complete) x.drawImage(im2, Math.round(75 - 64 * k), Math.round(feetY - 184 * k), Math.round(128 * k), Math.round(192 * k)); }
 }
-function lockPick(name) { const sl = slots(); picks[slotIdx] = Object.assign({ name }, sl[slotIdx]); Snd.play('lock');
+function lockPick(name) { // the card plays its win cycle, then the pick goes through
+  if (selWin) return; if (settings.reduce || G.debug.skipFly || G.debug.fastSel) return lockPickNow(name);
+  selWin = { name, t0: performance.now() }; SELFX.won = false; Snd.play('hapWin'); setTimeout(() => { selWin = null; lockPickNow(name); }, 950); }
+function lockPickNow(name) { const sl = slots(); picks[slotIdx] = Object.assign({ name }, sl[slotIdx]); Snd.play('lock');
   if (slotIdx < sl.length - 1) { slotIdx++; focusName = null; renderSelect(); window.scrollTo(0, 0); } else if (pracSelect) { pracSelect = false; setupC = 3; const pk = picks.slice(); G.debug.skipFly = true; startTournament(pk); G.debug.skipFly = false; startPractice(); } else if (typeof dashSelect !== 'undefined' && dashSelect) { dashSelect = false; setupC = 3; startDash(picks.slice(), DASH.pendingMode, DASH.pendingBL); } else startTournament(picks); }
 
 function layout() {
@@ -2661,7 +2771,7 @@ function bind() {
     { const im = $('#poster'), on = () => document.body.classList.add('posterOn'); if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on, { once: true }); }
     bind(); syncToggles(); layout(); skButtons(); show('title'); $('#loading').remove(); setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
     requestAnimationFrame(t => { last = t; tick(t); });
-    window.__cpo = { PPL, get DASH() { return DASH; }, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
+    window.__cpo = { PPL, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
       swingProbe: () => { const p = curP(); return { launched: M.launched, animT: M.launchAnimT, cue: M.cue, frame: REAR[p.name].frames[rearFrame(p)].pose, phase: G.phase }; },
       camCheck: () => { const p = curP(), F = [Math.sin(G.aim), Math.cos(G.aim)]; return { lie: SURF[p.lie].name, pin: +pinDistP(p).toFixed(1), camToTarget: +Math.hypot(cam.x - camT.x, cam.y - camT.y, cam.z - camT.z).toFixed(2), camBehindBall: +(((p.x - cam.x) * F[0] + (p.y - cam.y) * F[1])).toFixed(1), ballScreenY: (() => { basis(); const q = projG(p.x, p.y); return q ? +(q.y / H).toFixed(2) : null; })() }; },
@@ -2790,7 +2900,7 @@ function dashAfterShot() { // nextTurn() in a race: the shot is settled (penalti
   dashSyncCtl();
 }
 function dashFinish(r) { if (r.finish != null) return; r.finish = DASH.t; r.st = 'done'; r.p.holed = true; const adj = adjT(r);
-  banner(r.p.name.toUpperCase() + ' IS IN', fmtT(r.finish) + ' + ' + r.p.strokes + ' × 30s = ' + fmtT(adj), 2.2, r.col); if (r.human) Snd.play('cheer'); }
+  banner(r.p.name.toUpperCase() + ' IS IN', fmtT(r.finish) + ' + ' + r.p.strokes + ' × 30s = ' + fmtT(adj), 2.2, r.col); if (!G.auto && DASH.racers.filter(q => q.finish != null).length === 1) revealCard(r.p.name, 'FIRST IN', r.col, { dur: 2.2 }); if (r.human) Snd.play('cheer'); }
 
 /* ---------- driving ---------- */
 function dashDriveInput(r, dt) {
