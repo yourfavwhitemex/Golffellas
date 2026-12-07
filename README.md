@@ -40,7 +40,7 @@ Any static server works. You can deploy it as-is to GitHub Pages, Netlify or Ver
 
 ## Music
 
-The soundtrack is `music/bluenote-1996.mp3`, a 71-minute live set that loops and resumes where it left off. The file is **not** in this repository because it's a third-party recording. To hear it, drop your own copy at that path. Without it, the game plays its built-in chiptune loop.
+The soundtrack is `music/bluenote-1996.mp3`, Alex Rose live at the Bluenote, Hoxton Square, London 1996 (71 minutes, mono 48 kbps). It loops and resumes where it left off. If the file is missing, the game plays its built-in chiptune loop.
 
 ## Layout
 

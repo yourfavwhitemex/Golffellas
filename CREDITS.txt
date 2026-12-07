@@ -7,5 +7,5 @@ GOLFFELLAS · Cart Path Only: Arizona — third-party assets
 - PVFX Foundry effects (CC0) — vfx/LICENSE-pvfx-foundry.txt
 - Control icons (ui/icons): original art made for this game.
 - Golfer, cart, Back Lot and poster art: the game owner's own uploads.
-- Soundtrack: "Alex Rose Live — Bluenote, Hoxton Square, London 1996" (music/bluenote-1996.mp3), supplied by the game owner. Not covered by any open license and not included in the repository.
+- Soundtrack: "Alex Rose Live — Bluenote, Hoxton Square, London 1996" (music/bluenote-1996.mp3), supplied by the game owner. Not covered by any open license; included for the game only, not for reuse.
 - HAP 8-Bit SFX & Music Pack V2 (Hunter Audio Production): sfx/hap-*.mp3, used under the pack licence (in-game use only; the sounds are not for resale or redistribution on their own).
