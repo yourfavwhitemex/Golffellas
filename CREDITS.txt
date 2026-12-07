@@ -12,3 +12,4 @@ GOLFFELLAS · Cart Path Only: Arizona — third-party assets
 - Weather Elements Freebie by heltonyan (https://heltonyan.itch.io/weatherelements) — CC BY 4.0, sfx/we-*.mp3 (rain, wind, thunder; converted to mono MP3). License: sfx/LICENSE-weather-elements.txt
 - Live sky weather data by Open-Meteo.com — CC BY 4.0 (https://open-meteo.com/)
 - Live sky weather codes and sun curve adapted from Lo-Fi Weather by Amir Mushich (github.com/amirmushichge/lofi-weather) — MIT
+- Night light pools: original code, stepped-light idea from NullTale/LutLight2D; no code copied

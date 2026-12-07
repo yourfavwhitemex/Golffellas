@@ -512,6 +512,7 @@ function buildCourse(hi) {
     const ty = Math.atan2(F[0], F[1]); [[-6.7, 11.5, 0, -1.45], [-9.6, 15.2, 1, -1.2]].forEach(([r, f, v, hd]) => { const [x, y] = at(r, f); objs.push({ k: 'cart', x, y, h: CART.h, w: CART.len, v, yaw: ty + hd }); });
     objs.forEach(o => { if (o.k === 'cactus') o.h = 2.4 + hash2(Math.floor(o.x * 7), Math.floor(o.y * 7)) ** 1.7 * 8.6; // 2.4 m youngsters to 11 m old-timers
       else if (o.k === 'truck') { o.h = 1.9; o.w = 5.6; } else if (o.k === 'cart') { o.h = CART.h; o.w = CART.len; } else if (o.k === 'stake') o.h = 1; }); }
+  try { C.lights = holeLights(HOLES[hi], C); for (const L of C.lights) objs.push({ k: 'tower', x: L.x, y: L.y, h: 20, w: 3.1 }); } catch (e) { C.lights = []; }
   objs.forEach(o => o.gz = gzC(C, o.x, o.y)); C.objs = objs; C.col = objs.filter(o => o.k === 'cactus' || o.k === 'tree' || o.k === 'mesa');
   // minimap
   const mkMap = (mxW, mxH) => { const sc = Math.min(mxW / tw, mxH / th), mw = Math.round(tw * sc), mh = Math.round(th * sc), [mm, mc] = cv(mw, mh), md = mc.createImageData(mw, mh), m32 = new Uint32Array(md.data.buffer);
@@ -869,11 +870,10 @@ function liveGrade() { // weather and daylight laid over the course (the HUD sta
   if (V.cloud > .05) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(128,128,128,${(V.cloud * .42).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(150,150,170,${(V.cloud * .3).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
   if (V.gold > .05 && V.night < .6) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,130,50,${(V.gold * .45).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
-  if (V.night > .02) { ctx.globalCompositeOperation = 'multiply'; const hz = clamp(Math.round(LIVE.hz == null ? 0 : LIVE.hz), 0, H); // the painted night sky keeps its stars
-    ctx.fillStyle = `rgba(52,62,140,${(V.night * .78).toFixed(3)})`; ctx.fillRect(0, hz, W, H - hz); ctx.fillStyle = `rgba(52,62,140,${(V.night * .25).toFixed(3)})`; ctx.fillRect(0, 0, W, hz); }
+  if (V.night > .02) liveNight(V, clamp(Math.round(LIVE.hz == null ? 0 : LIVE.hz), 0, H));
   if (V.fog > .05) { ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, 0, 0, H); const a = V.fog * (V.night > .5 ? .35 : .55);
     g.addColorStop(0, `rgba(205,200,220,${(a * .9).toFixed(3)})`); g.addColorStop(.45, `rgba(215,210,228,${a.toFixed(3)})`); g.addColorStop(1, `rgba(205,200,220,${(a * .35).toFixed(3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'source-over'; liveBeams(V);
   const wx = clamp((LIVE.mph || 0) / 25, 0, 1) * (Math.sin(((LIVE.from || 0) + 180) * DEG - cam.yaw) || 0); // wind across the view leans the rain
   const want = Math.round(V.rain * 170 + V.snow * 120), D = LIVE.drops; while (D.length < want) D.push({ x: Math.random() * W, y: Math.random() * H, s: .6 + Math.random() * .8 }); if (D.length > want) D.length = want;
   if (D.length) { const dt = 1 / 60, snow = V.snow > V.rain; ctx.fillStyle = snow ? 'rgba(255,255,255,.85)' : V.night > .5 ? 'rgba(170,180,230,.5)' : 'rgba(215,225,255,.55)';
@@ -891,6 +891,60 @@ function liveAudio() { const on = liveOn() && $('#game').classList.contains('on'
     wl: on && mph > 8 ? clamp((mph - 8) / 20, 0, .35) : 0, wh: on && mph > 20 ? clamp((mph - 20) / 20, 0, .35) : 0 };
   for (const k in LIVE.aud) { const a = LIVE.aud[k], v = want[k]; a.volume = v; if (v > .01 && a.paused) a.play().catch(() => { }); else if (v <= .01 && !a.paused) a.pause(); } }
 function liveThunder() { if (!liveOn() || !settings.sfx || settings.mute || G.mute || !$('#game').classList.contains('on')) return; const a = new Audio('sfx/we-thunder' + (Math.random() < .5 ? 1 : 2) + '.mp3'); a.volume = .55; a.play().catch(() => { }); }
+
+/* ---------- night lights: towers along each hole; at night only their beams light the ground ----------
+   Stepped light pools (a few hard levels instead of a smooth fade), after NullTale/LutLight2D's pixel-light idea; drawn from scratch here. */
+function makeTower() { // 14 x 90 px: lattice pole, cross arm, 2 x 4 lamp bank
+  const [c, x] = cv(14, 90); x.fillStyle = '#4a4e5e'; x.fillRect(6, 10, 3, 80); x.fillStyle = '#7a8094'; x.fillRect(6, 10, 1, 80);
+  for (let y = 14; y < 88; y += 6) { x.fillStyle = '#3a3e4c'; x.fillRect(5, y, 5, 1); }
+  x.fillStyle = '#2a2d38'; x.fillRect(0, 0, 14, 10); x.fillStyle = '#5a6070'; x.fillRect(0, 0, 14, 1);
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { x.fillStyle = '#d8d4c0'; x.fillRect(1 + i * 3, 2 + j * 4, 2, 3); }
+  x.fillStyle = '#3a3e4c'; x.fillRect(4, 88, 7, 2); return c; }
+function holeLights(h, C) { // tower spots and the pool each one throws, from the tee down the line to the green
+  const pts = [h.tee, h.teeAim || h.pin, h.pin].filter(Boolean), segs = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > .5) { segs.push({ a, b, d, L }); L += d; } }
+  const at = s => { for (const g of segs) if (s <= g.L + g.d) { const t = (s - g.L) / g.d, ux = (g.b[0] - g.a[0]) / g.d, uy = (g.b[1] - g.a[1]) / g.d; return { x: g.a[0] + ux * t * g.d, y: g.a[1] + uy * t * g.d, ux, uy }; } const g = segs[segs.length - 1]; return { x: g.b[0], y: g.b[1], ux: (g.b[0] - g.a[0]) / g.d, uy: (g.b[1] - g.a[1]) / g.d }; };
+  const out = [], place = (q, side, off, poolOff, r) => { const nx = q.uy * side, ny = -q.ux * side; let tx = q.x + nx * off, ty = q.y + ny * off;
+    for (let k = 0; k < 4 && C && (typeAtC(C, tx, ty) === T.WASH || typeAtC(C, tx, ty) === T.GREEN || typeAtC(C, tx, ty) === T.FAIR); k++) { tx += nx * 6; ty += ny * 6; }
+    out.push({ x: tx, y: ty, px: q.x + nx * poolOff, py: q.y + ny * poolOff, r }); };
+  const s0 = at(0); place({ x: s0.x - s0.ux * 4, y: s0.y - s0.uy * 4, ux: s0.ux, uy: s0.uy }, -1, 15, -3, 11);
+  let side = 1; for (let s = 45; s < L - 30; s += 62) { place(at(s), side, 27, 5 * side, 30); side = -side; }
+  const e = at(L); place({ x: e.x + e.ux * 8, y: e.y + e.uy * 8, ux: e.ux, uy: e.uy }, 1, 22, 2, 24); place({ x: e.x + e.ux * 8, y: e.y + e.uy * 8, ux: e.ux, uy: e.uy }, -1, 22, -2, 24);
+  return out; }
+const LT = { cv: null, x: null };
+function liveLightsOn() { return liveOn() ? clamp((LIVE.V.night - .2) / .3, 0, 1) : 0; }
+function poolPoly(L, r) { const pts = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, q = projG(L.px + Math.cos(a) * r, L.py + Math.sin(a) * r); if (q) pts.push(q); } return pts.length > 5 ? pts : null; }
+function fillPoly(x, pts) { x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(Math.round(q.x), Math.round(q.y)) : x.moveTo(Math.round(q.x), Math.round(q.y))); x.closePath(); x.fill(); }
+function liveNight(V, hz) { // the night layer with holes cut where the beams land, multiplied over the course
+  const on = liveLightsOn(), lights = COURSE && COURSE.lights;
+  if (!LT.cv || LT.cv.width !== W || LT.cv.height !== H) { [LT.cv, LT.x] = cv(W, H); }
+  const x = LT.x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+  x.fillStyle = `rgba(52,62,140,${(V.night * .25).toFixed(3)})`; x.fillRect(0, 0, W, hz); x.fillStyle = `rgba(52,62,140,${(V.night * .8).toFixed(3)})`; x.fillRect(0, hz, W, H - hz);
+  const pools = [];
+  if (on > 0 && lights) { x.globalCompositeOperation = 'destination-out';
+    for (const L of lights) { const steps = [[1, .4], [.78, .62], [.55, .85]]; // outer to inner: radius share, how much night is lifted
+      for (const [k, lift] of steps) { const pts = poolPoly(L, L.r * k); if (!pts) continue; x.fillStyle = `rgba(0,0,0,${(lift * on).toFixed(3)})`; fillPoly(x, pts); if (k === .55) pools.push(pts); } } }
+  ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(LT.cv, 0, 0); ctx.globalCompositeOperation = 'source-over';
+  if (pools.length) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,248,225,${(.22 * on).toFixed(3)})`; for (const p of pools) fillPoly(ctx, p); ctx.globalCompositeOperation = 'source-over'; } }
+function liveBeams(V) { // lamp heads glow; beams show more in rain and fog
+  const on = liveLightsOn(), lights = COURSE && COURSE.lights; if (!on || !lights) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
+  const haze = clamp(.025 + V.rain * .05 + V.fog * .07 + V.snow * .04, 0, .12) * on;
+  for (const L of lights) { const head = projG(L.x, L.y, 19.4); if (!head || head.z < 2) continue; const pts = poolPoly(L, L.r * .4);
+    if (pts && haze > .005) { let lo = pts[0], hi = pts[0]; for (const q of pts) { if (q.x < lo.x) lo = q; if (q.x > hi.x) hi = q; } ctx.fillStyle = `rgba(255,246,215,${haze.toFixed(3)})`;
+      ctx.beginPath(); ctx.moveTo(Math.round(head.x), Math.round(head.y)); ctx.lineTo(Math.round(lo.x), Math.round(lo.y)); ctx.lineTo(Math.round(hi.x), Math.round(hi.y)); ctx.closePath(); ctx.fill(); }
+    const s = clamp(Math.round(head.s * 1.6), 1, 6); ctx.fillStyle = `rgba(255,250,225,${(.95 * on).toFixed(3)})`; ctx.fillRect(Math.round(head.x - s * 1.5), Math.round(head.y - s / 2), s * 3, s);
+    ctx.fillStyle = `rgba(255,235,170,${(.16 * on).toFixed(3)})`; ctx.fillRect(Math.round(head.x - s * 2), Math.round(head.y - s), s * 4, s * 2); }
+  ctx.restore(); }
+/* ---------- the ball: round, shaded pixel sprite per size, lit from the upper left ---------- */
+const BALLSPR = {};
+function ballSprite(d) { if (BALLSPR[d]) return BALLSPR[d]; const [c, x] = cv(d, d), r = d / 2, L = [-.48, -.62, .62], ln = Math.hypot(...L), TONES = ['#ffffff', '#eeecf8', '#cfcbe6', '#a39ec8', '#76719e'];
+  if (d <= 3) { x.fillStyle = TONES[1]; x.fillRect(1, 0, 1, 3); x.fillRect(0, 1, 3, 1); x.fillStyle = TONES[0]; x.fillRect(1, 0, 1, 1); x.fillRect(0, 1, 1, 1); x.fillStyle = TONES[3]; x.fillRect(2, 1, 1, 1); x.fillRect(1, 2, 1, 1); return (BALLSPR[d] = c); }
+  for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const px = (i + .5 - r) / r, py = (j + .5 - r) / r, q = px * px + py * py; if (q > 1) continue;
+    const nz = Math.sqrt(1 - q), lam = (px * L[0] + py * L[1] + nz * L[2]) / ln; let t = lam > .82 ? 0 : lam > .55 ? 1 : lam > .25 ? 2 : lam > 0 ? 3 : 4;
+    if (q > .72 && px + py > .3) t = Math.max(t, 3); if (d >= 9 && t <= 2 && ((i * 3 + j * 5) % 7 === 0)) t = Math.min(4, t + 1); // dimples
+    x.fillStyle = TONES[t]; x.fillRect(i, j, 1, 1); }
+  if (d >= 5) { x.fillStyle = '#ffffff'; x.fillRect(Math.round(d * .28), Math.round(d * .24), d >= 9 ? 2 : 1, d >= 9 ? 2 : 1); }
+  return (BALLSPR[d] = c); }
 
 /* ---------- renderer ---------- */
 const cvs = $('#cv'), ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
@@ -969,7 +1023,8 @@ function drawWorld() {
   if (G.relief) add({ k: 'drop', x: G.relief.x, y: G.relief.y });
   vis.sort((a, b) => b[1].z - a[1].z);
   for (const [o, p] of vis) {
-    if (o.k === 'cactus') bill(ART.sag[o.v], p, o.h);
+    if (o.k === 'tower') bill(ART.tower || (ART.tower = makeTower()), p, o.h, o.w);
+    else if (o.k === 'cactus') bill(ART.sag[o.v], p, o.h);
     else if (o.k === 'rock') bill(ART.rock[o.v], p, o.h);
     else if (o.k === 'mesa') bill(ART.mesa, p, o.h, o.w);
     else if (o.k === 'tree') bill(ART.tree, p, o.top, o.r * 2.3);
@@ -1028,9 +1083,10 @@ function drawFlag(p) { // true size; a marker takes over when the stick would be
 }
 function drawBall(b) { // true 42.7 mm ball; a 2 px floor and a flight marker keep it visible (drawing only, never collision)
   const air = b.z != null && b.z - gz(b.x, b.y) > .05, sp = projG(b.x, b.y), p = proj(b.x, b.y, b.z != null ? b.z : gz(b.x, b.y)); if (!p) return;
-  const dt = BALL_D * p.s, d = Math.max(2, Math.round(dt)), x = Math.round(p.x - d / 2), y = Math.round(p.y - d);
-  if (sp) { ctx.fillStyle = 'rgba(40,10,30,.5)'; ctx.fillRect(Math.round(sp.x - d / 2), Math.round(sp.y) - (air ? 0 : 1), Math.max(2, d), 1); }
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, d, d); if (d >= 3) { ctx.fillStyle = '#b9b4dc'; ctx.fillRect(x + d - 1, y + 1, 1, d - 1); ctx.fillRect(x + 1, y + d - 1, d - 1, 1); }
+  const dt = BALL_D * p.s, d = clamp(Math.round(dt), 3, 24), x = Math.round(p.x - d / 2), y = Math.round(p.y - d);
+  if (sp) { const h = air ? Math.max(0, (b.z - gz(b.x, b.y))) : 0, k = air ? clamp(1 - h / 25, .35, 1) : 1, sw = Math.max(3, Math.round(d * 1.1 * k)), sx = Math.round(sp.x - sw / 2 + (air ? 0 : 1)), sy = Math.round(sp.y) - 1;
+    ctx.fillStyle = `rgba(30,10,30,${(.45 * k).toFixed(2)})`; if (d < 5) ctx.fillRect(sx, sy + 1, sw, 1); else { ctx.fillRect(sx + 1, sy, sw - 2, 1); ctx.fillRect(sx, sy + 1, sw, 1); if (sw > 7) ctx.fillRect(sx + 1, sy + 2, sw - 2, 1); } }
+  ctx.drawImage(ballSprite(d), x, y);
   if (dt < 2 && air && G.phase === 'flight') { const r = 5, cx = Math.round(p.x), cy = Math.round(p.y - 1); ctx.fillStyle = 'rgba(255,240,180,.8)'; // subtle bracket marker
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c2]) => { ctx.fillRect(cx + a * r - (a > 0 ? 1 : 0), cy + c2 * r - (c2 > 0 ? 1 : 0), 2, 1); ctx.fillRect(cx + a * r - (a > 0 ? 0 : 0), cy + c2 * r - (c2 > 0 ? 1 : 0), 1, 2); }); }
 }

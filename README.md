@@ -20,7 +20,7 @@ Press kit: [golffellas.victorianuestra.com/press](https://golffellas.victorianue
 
 ## Live sky
 
-The course follows the player's own local time and weather: day, golden hour, night, clouds, fog, rain, snow and thunderstorms, plus the real wind speed (capped at 25 mph) for each new round. The game asks for location after the first tap on Start. If the player says no, it uses Scottsdale, AZ weather. Readings come from Open-Meteo (free, no key) and refresh every 15 minutes. Turn it off under Menu → Live sky.
+The course follows the player's own local time and weather: day, golden hour, night, clouds, fog, rain, snow and thunderstorms, plus the real wind speed (capped at 25 mph) for each new round. The game asks for location after the first tap on Start. If the player says no, it uses Scottsdale, AZ weather. Readings come from Open-Meteo (free, no key) and refresh every 15 minutes. At night, light towers along each hole switch on: their beams light pools on the tee, down the fairway and around the green, and the rest of the course stays dark. Turn it all off under Menu → Live sky.
 
 ## Run it locally
 
