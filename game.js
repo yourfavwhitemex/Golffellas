@@ -707,7 +707,7 @@ let frame = { e: .23, f: 880, yb: 225 }, B = null;
 /* Shot camera: behind the ball on the aim line, which puts it behind and a little right of the golfer (he stands left of the ball).
    Its distance is set so the golfer's rear sheet lands at exactly 1:1 (one sheet pixel = one screen pixel); the elevation is solved so
    the target sits high in the frame. Everything else (carts, flags, terrain, shadows) goes through the same projection. */
-const RIG = { full: { f: 880, yb: 225, yt: 66 }, chip: { f: 880, yb: 225, yt: 104 }, putt: { f: 440, yb: 222, yt: 100 } };
+const RIG = { full: { f: 880, yb: 225, yt: 66 }, chip: { f: 520, yb: 225, yt: 70 }, putt: { f: 440, yb: 222, yt: 100 } };
 function rigDist(f, yb) { return f * MPR / Math.cos(Math.atan((yb - HC0) / f)); } // camera-to-ball distance that gives sheet scale 1
 function solveFrame(D, kind, x = 0, y = 0, yaw = 0) {
   const R = RIG[kind] || RIG.full, f = R.f, Dist = rigDist(f, R.yb), off = Math.atan((R.yb - HC0) / f), F = [Math.sin(yaw), Math.cos(yaw)];
@@ -1080,7 +1080,14 @@ function drawFlag(p) { // true size; a marker takes over when the stick would be
   const fw = Math.max(6, Math.round(.5 * p.s)), fh = Math.max(4, Math.round(.34 * p.s)), wv = settings.reduce ? 0 : Math.sin(performance.now() / 180) > 0 ? 1 : 0;
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#fff4e0' : '#ff3a1a'; ctx.fillRect(x + sw + Math.floor(i * fw / 4), y - H2 + Math.floor(j * fh / 2) + (i > 1 ? wv : 0), Math.ceil(fw / 4), Math.ceil(fh / 2)); }
   if (far) { const ty = y - H2 - 9, bob = settings.reduce ? 0 : Math.floor(performance.now() / 400) % 2; ctx.fillStyle = '#0a1022'; ctx.fillRect(x - 5, ty - 1 + bob, 11, 1); ctx.fillStyle = '#ffd23f'; for (let r = 0; r < 5; r++) ctx.fillRect(x - 4 + r, ty + r + bob, 9 - r * 2, 1); }
+  pinTag(x, y - H2 - (far ? 13 : 4));
 }
+function pinTag(x, y) { // short game: the distance to the cup, hung right over the flag
+  const p = curP(); if (!p || !p.human || G.ring || !['aim', 'power', 'return'].includes(G.phase)) return; const k = shotKind(p), d = pinDistP(p); if (k === 'full' && toYd(d) > 60) return;
+  const s = fmtDist(d, k === 'putt'); ctx.font = '8px "Press Start 2P", monospace'; const w = Math.ceil(ctx.measureText(s).width) + 8, bx = clamp(Math.round(x - w / 2), 2, W - w - 2), by = Math.max(2, Math.round(y - 13));
+  ctx.fillStyle = '#17121f'; ctx.fillRect(bx - 1, by - 1, w + 2, 14); ctx.fillStyle = '#2b2f3c'; ctx.fillRect(bx, by, w, 12); ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx, by + 11, w, 1);
+  ctx.fillStyle = '#17121f'; ctx.fillRect(Math.round(x) - 1, by + 13, 3, 1); ctx.fillRect(Math.round(x), by + 14, 1, 1);
+  txt(s, bx + w / 2, by + 2, 8, '#ffffff', 'center', '#17121f'); }
 function drawBall(b) { // true 42.7 mm ball; a 2 px floor and a flight marker keep it visible (drawing only, never collision)
   const air = b.z != null && b.z - gz(b.x, b.y) > .05, sp = projG(b.x, b.y), p = proj(b.x, b.y, b.z != null ? b.z : gz(b.x, b.y)); if (!p) return;
   const dt = BALL_D * p.s, d = clamp(Math.round(dt), 3, 24), x = Math.round(p.x - d / 2), y = Math.round(p.y - d);
@@ -2933,7 +2940,7 @@ function bind() { bindOpts(); syncAura();
     { const im = $('#poster'), on = () => document.body.classList.add('posterOn'); if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on, { once: true }); }
     bind(); syncToggles(); layout(); skButtons(); liveBoot(); setInterval(liveAudio, 1500); document.addEventListener('visibilitychange', liveAudio); show('title'); $('#loading').remove(); setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
     requestAnimationFrame(t => { last = t; tick(t); });
-    window.__cpo = { PPL, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
+    window.__cpo = { PPL, get camFrame() { return frame; }, RIG, solveFrame, get G() { return G; }, get hole() { return hole(); }, typeAt, defaultSetup, frameFor, aimCamTarget, curP, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },
       swingProbe: () => { const p = curP(); return { launched: M.launched, animT: M.launchAnimT, cue: M.cue, frame: REAR[p.name].frames[rearFrame(p)].pose, phase: G.phase }; },
       camCheck: () => { const p = curP(), F = [Math.sin(G.aim), Math.cos(G.aim)]; return { lie: SURF[p.lie].name, pin: +pinDistP(p).toFixed(1), camToTarget: +Math.hypot(cam.x - camT.x, cam.y - camT.y, cam.z - camT.z).toFixed(2), camBehindBall: +(((p.x - cam.x) * F[0] + (p.y - cam.y) * F[1])).toFixed(1), ballScreenY: (() => { basis(); const q = projG(p.x, p.y); return q ? +(q.y / H).toFixed(2) : null; })() }; },
