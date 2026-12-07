@@ -527,6 +527,7 @@ body.reduce #pxToast.show{animation:none}
 body[data-input=touch] #ctlLegend{display:none}
 .toggle{font-size:20px;gap:12px}
 @media(max-width:760px){.selgrid .cards{order:-1}}
+#hWx:empty{display:none}
 </style>
 </head>
 <body data-input="kb">
@@ -598,7 +599,7 @@ body[data-input=touch] #ctlLegend{display:none}
   <div id="stage"><div id="hazeTint" aria-hidden="true"></div><div id="dashHud" hidden aria-live="off"></div><div id="steerDot" hidden aria-hidden="true"></div><div id="steerHint" aria-hidden="true">Hold anywhere to drive · slide to steer</div><div id="tbar" aria-hidden="true"><canvas class="tb-fx"></canvas><b class="tb-club"></b><b class="tb-lv">LV.0</b><div class="tb-pill"><i class="tb-fill"></i><i class="tb-y"></i><i class="tb-g"></i><i class="tb-q" style="--q:1"></i><i class="tb-q" style="--q:2"></i><i class="tb-n3" style="--q:1">1</i><i class="tb-n3" style="--q:2">2</i><i class="tb-n3" style="--q:3">3</i><i class="tb-shine"></i></div><i class="tb-t"></i><i class="tb-n"></i><span class="tb-lab"></span></div>
     <canvas id="cv" width="512" height="288" aria-label="Course view. Arrow keys aim, up and down change target distance, space swings."></canvas>
     <div id="hud" hidden>
-      <div class="hp ul"><b id="hName">THE WASH</b><span id="hSub">HOLE 1 / PAR 3</span></div>
+      <div class="hp ul"><b id="hName">THE WASH</b><span id="hSub">HOLE 1 / PAR 3</span><small id="hWx"></small></div>
       <div class="hp ur"><b id="hYd">142 YD</b><span id="hWind">WIND 6 MPH <i id="hArrow" aria-hidden="true"></i></span><small id="hFront"></small></div>
       <div class="hp ll"><b id="hPlayer">PABLO</b><span id="hClub">7 IRON</span><small id="hInfo"></small><small id="hSp"></small><div id="hFx" class="hfx"></div></div>
     </div>
@@ -637,6 +638,7 @@ body[data-input=touch] #ctlLegend{display:none}
     <div class="toggle plainT">Sound effects <button class="ib" id="mSfx" aria-pressed="true">ON</button></div>
   <div class="toggle plainT">Music <button class="ib" id="mMus" aria-pressed="true">ON</button></div>
   <div class="toggle plainT">Mute everything <button class="ib" id="mMute" aria-pressed="false">OFF</button></div>
+  <div class="toggle plainT">Live sky: your local time and weather <button class="ib" id="mLive" aria-pressed="true">ON</button></div><p class="muted" id="liveNote" style="margin:-6px 0 0;font-size:17px"></p><p class="muted" id="liveCredit" style="margin:-8px 0 0;font-size:15px">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Rain, wind and thunder: Weather Elements by <a href="https://heltonyan.itch.io/weatherelements" target="_blank" rel="noopener" style="color:inherit">heltonyan</a> (CC BY 4.0).</p>
   <div class="toggle plainT">Reduce motion (no ball tracking, no shake) <button class="ib" id="mReduce" aria-pressed="false">OFF</button></div>
   <div class="legend" id="ctlLegend" aria-label="Controls"></div><p class="muted" id="ctlNote" style="margin:0;font-size:18px"></p>
   <button class="btn" id="mResume">Resume</button>

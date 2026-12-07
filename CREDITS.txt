@@ -9,3 +9,6 @@ GOLFFELLAS · Cart Path Only: Arizona — third-party assets
 - Golfer, cart, Back Lot and poster art: the game owner's own uploads.
 - Soundtrack: "Alex Rose Live — Bluenote, Hoxton Square, London 1996" (music/bluenote-1996.mp3), supplied by the game owner. Not covered by any open license; included for the game only, not for reuse.
 - HAP 8-Bit SFX & Music Pack V2 (Hunter Audio Production): sfx/hap-*.mp3, used under the pack licence (in-game use only; the sounds are not for resale or redistribution on their own).
+- Weather Elements Freebie by heltonyan (https://heltonyan.itch.io/weatherelements) — CC BY 4.0, sfx/we-*.mp3 (rain, wind, thunder; converted to mono MP3). License: sfx/LICENSE-weather-elements.txt
+- Live sky weather data by Open-Meteo.com — CC BY 4.0 (https://open-meteo.com/)
+- Live sky weather codes and sun curve adapted from Lo-Fi Weather by Amir Mushich (github.com/amirmushichge/lofi-weather) — MIT

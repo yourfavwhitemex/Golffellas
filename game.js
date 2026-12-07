@@ -28,7 +28,7 @@ const store = {
 };
 const SKEY = 'cpo-az:settings', TKEY = 'cpo-az:cup-v2';
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-const settings = Object.assign({ sfx: true, music: true, mute: false, reduce: RM, optFly: true, optLot: true, optVoice: true, optItems: true }, store.get(SKEY, {}));
+const settings = Object.assign({ sfx: true, music: true, mute: false, reduce: RM, optFly: true, optLot: true, optVoice: true, optItems: true, liveSky: true }, store.get(SKEY, {}));
 const saveSettings = () => store.set(SKEY, settings);
 
 /* Aura Clash's effects can ask for a tiny negative arc radius on the frame a control shrinks away; clamp instead of throwing. */
@@ -672,7 +672,7 @@ const activeIdx = () => G.po ? G.po.alive.slice() : G.players.map((_, i) => i);
 const regTotal = p => p.scores.reduce((a, b) => a + (b || 0), 0);
 const parThru = n => HOLES.slice(0, Math.min(n, CUPN)).reduce((a, h) => a + h.par, 0);
 function newPlayer(s) { return { name: s.name, human: s.human, num: s.num, scores: [], pens: [], po: [], strokes: 0, penNow: 0, holed: false, teed: false, x: 0, y: 0, lie: T.TEE, prevX: 0, prevY: 0, prevLie: T.TEE, club: 0, low: false, specialUsed: false, armed: false, g: ROSTER.find(r => r.name === s.name) }; }
-function randWinds() { return HOLES.map(h => ({ mph: Math.round(h.windRange[0] + Math.random() * (h.windRange[1] - h.windRange[0])), dir: Math.random() * Math.PI * 2 })); }
+function randWinds() { return liveWinds() || HOLES.map(h => ({ mph: Math.round(h.windRange[0] + Math.random() * (h.windRange[1] - h.windRange[0])), dir: Math.random() * Math.PI * 2 })); }
 const wind = () => { const w = G.winds[G.holeIdx] || { mph: 0, dir: 0 }; return { x: Math.sin(w.dir) * w.mph * WIND_K, y: Math.cos(w.dir) * w.mph * WIND_K, mph: w.mph, dir: w.dir }; };
 
 function startTournament(slots) {
@@ -789,6 +789,109 @@ function makeSky(golden) {
   x.fillStyle = golden ? '#c06a50' : '#b07468'; x.fillRect(0, PH - 3, PW, 3); return { c, PW, PH };
 }
 
+/* ---------- LIVE SKY: the course follows the player's own clock and weather ----------
+   Where the player is (asked once, only if they allow it; Scottsdale, AZ otherwise) -> Open-Meteo (free, no key):
+   current weather, wind, sunrise and sunset. Weather codes and the sun curve adapted from amirmushichge/lofi-weather (MIT).
+   Rain, wind and thunder loops: "Weather Elements" by heltonyan (CC BY 4.0). */
+const WX_CODES = {
+  0: ['CLEAR', 'clear', 0], 1: ['MOSTLY CLEAR', 'clear', .22], 2: ['PARTLY CLOUDY', 'cloud', .5], 3: ['OVERCAST', 'cloud', .95],
+  45: ['FOG', 'fog', .85], 48: ['FOG', 'fog', .85], 51: ['DRIZZLE', 'drizzle', .3], 53: ['DRIZZLE', 'drizzle', .5], 55: ['DRIZZLE', 'drizzle', .75],
+  56: ['FREEZING DRIZZLE', 'drizzle', .4], 57: ['FREEZING DRIZZLE', 'drizzle', .7], 61: ['LIGHT RAIN', 'rain', .35], 63: ['RAIN', 'rain', .65], 65: ['HEAVY RAIN', 'rain', 1],
+  66: ['FREEZING RAIN', 'rain', .45], 67: ['FREEZING RAIN', 'rain', .85], 71: ['LIGHT SNOW', 'snow', .35], 73: ['SNOW', 'snow', .65], 75: ['HEAVY SNOW', 'snow', 1], 77: ['SNOW', 'snow', .3],
+  80: ['SHOWERS', 'rain', .5], 81: ['SHOWERS', 'rain', .75], 82: ['DOWNPOUR', 'rain', 1], 85: ['SNOW SHOWERS', 'snow', .55], 86: ['SNOW SHOWERS', 'snow', 1],
+  95: ['THUNDERSTORM', 'storm', .85], 96: ['THUNDERSTORM', 'storm', 1], 99: ['THUNDERSTORM', 'storm', 1]
+};
+const WX_AZ = { lat: 33.49, lon: -111.93, name: 'SCOTTSDALE, AZ' }, WX_KEY = 'gf:wx', WX_POS = 'gf:wxpos', WX_TTL = 15 * 60 * 1000;
+const LIVE = { src: null, name: '', data: null, at: 0, busy: false, asked: false, label: 'CLEAR', kind: 'clear', tempF: null, mph: null, from: null,
+  T: { cloud: 0, rain: 0, snow: 0, fog: 0, storm: 0, night: 0, gold: 0 }, V: { cloud: 0, rain: 0, snow: 0, fog: 0, storm: 0, night: 0, gold: 0 },
+  drops: [], flash: 0, nextBolt: 0, aud: null };
+const liveOn = () => settings.liveSky !== false && !!LIVE.data;
+const wxMin = iso => { const m = /T(\d\d):(\d\d)/.exec(iso || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const sstep = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1));
+function liveNow() { const off = LIVE.data ? LIVE.data.utc_offset_seconds : -new Date().getTimezoneOffset() * 60, d = new Date(Date.now() + off * 1000);
+  const h = d.getUTCHours(), m = d.getUTCMinutes(); return { min: h * 60 + m + d.getUTCSeconds() / 60, text: ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM') }; }
+function liveTargets() { const D = LIVE.data; if (!D) return; const c = D.current || {}, [label, kind, amt] = WX_CODES[c.weather_code] || WX_CODES[1], T = LIVE.T;
+  LIVE.label = label; LIVE.kind = kind; LIVE.tempF = c.temperature_2m != null ? Math.round(c.temperature_2m) : null; LIVE.mph = c.wind_speed_10m != null ? c.wind_speed_10m : null; LIVE.from = c.wind_direction_10m != null ? c.wind_direction_10m : null;
+  T.cloud = kind === 'clear' || kind === 'cloud' ? amt : kind === 'fog' ? .85 : clamp(.75 + amt * .25, 0, 1);
+  if (c.cloud_cover != null) T.cloud = kind === 'clear' || kind === 'cloud' ? Math.max(amt * .8, c.cloud_cover / 100) : Math.max(T.cloud, c.cloud_cover / 100);
+  const rainy = kind === 'rain' || kind === 'storm'; T.rain = rainy ? Math.max(amt, clamp((c.precipitation || 0) / 6, 0, 1)) : kind === 'drizzle' ? amt * .45 : 0;
+  T.snow = kind === 'snow' ? amt : 0; T.fog = kind === 'fog' ? amt : kind === 'drizzle' ? .2 : kind === 'snow' ? amt * .25 : 0; T.storm = kind === 'storm' ? 1 : 0; }
+function liveSun() { const D = LIVE.data, T = LIVE.T; if (!D) return; const m = liveNow().min, rise = wxMin(D.daily && D.daily.sunrise[0]) ?? 390, set = wxMin(D.daily && D.daily.sunset[0]) ?? 1110;
+  const day = sstep(rise - 35, rise + 25, m) * (1 - sstep(set - 25, set + 35, m)); T.night = 1 - day;
+  T.gold = Math.max(Math.exp(-(((m - rise - 25) / 55) ** 2)), Math.exp(-(((m - set + 25) / 55) ** 2))) * (1 - T.cloud * .75); }
+function liveSnap() { Object.assign(LIVE.V, LIVE.T); }
+function liveSave() { store.set(WX_KEY, { at: LIVE.at, src: LIVE.src, name: LIVE.name, data: LIVE.data }); }
+async function liveFetch(lat, lon, src, name) {
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
+    '&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1&wind_speed_unit=mph&temperature_unit=fahrenheit';
+  const r = await fetch(url); if (!r.ok) throw new Error(r.status); const d = await r.json();
+  LIVE.data = d; LIVE.at = Date.now(); LIVE.src = src; LIVE.name = name || String(d.timezone || '').split('/').pop().replace(/_/g, ' ').toUpperCase(); liveTargets(); liveSun(); if (!G.phase || G.phase === 'idle') liveSnap(); liveSave(); syncLiveUi(); }
+function livePos() { return new Promise(res => { if (!navigator.geolocation) return res(null);
+  navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { maximumAge: 3600e3, timeout: 9000, enableHighAccuracy: false }); }); }
+async function liveRefresh(ask) { // ask: allowed to show the browser's location prompt (only after a tap)
+  if (settings.liveSky === false || LIVE.busy) return; if (LIVE.data && Date.now() - LIVE.at < WX_TTL && !(ask && LIVE.src === 'az' && !LIVE.asked)) return;
+  LIVE.busy = true; try { let pos = store.get(WX_POS, null), src = 'gps';
+    if (!pos || ask) { let st = 'prompt'; try { st = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { }
+      if (st === 'granted' || (ask && st !== 'denied')) { if (ask) LIVE.asked = true; const p = await livePos(); if (p) { pos = { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100 }; store.set(WX_POS, pos); } } }
+    if (!pos) { pos = WX_AZ; src = 'az'; }
+    await liveFetch(pos.lat, pos.lon, src, src === 'az' ? WX_AZ.name : null);
+  } catch (e) { syncLiveUi(); } finally { LIVE.busy = false; } }
+function liveBoot() { const c = store.get(WX_KEY, null); if (c && c.data && Date.now() - c.at < 6 * 3600e3) { Object.assign(LIVE, { data: c.data, at: c.at, src: c.src, name: c.name }); liveTargets(); liveSun(); liveSnap(); }
+  liveRefresh(false); setInterval(() => { if (!document.hidden) liveRefresh(false); }, 5 * 60e3); syncLiveUi(); }
+/* real wind for a new round: the reading, a little gustier per hole, capped so a gale stays playable */
+function liveWinds() { if (!liveOn() || LIVE.mph == null) return null; const to = ((LIVE.from || 0) + 180) * DEG;
+  return HOLES.map(() => ({ mph: Math.round(clamp(LIVE.mph + (Math.random() - .5) * 4, 0, 25)), dir: to + (Math.random() - .5) * .5 })); }
+function liveLine() { if (!liveOn()) return ''; return liveNow().text + ' · ' + LIVE.label + (LIVE.tempF != null ? ' ' + LIVE.tempF + '°F' : ''); }
+function syncLiveUi() { const n = $('#liveNote'); if (!n) return;
+  n.textContent = settings.liveSky === false ? 'Off: the course keeps its own desert sky.' : !LIVE.data ? 'Getting your sky…' : (LIVE.src === 'az' ? 'Location off, using ' : 'Live from ') + LIVE.name + ': ' + liveLine(); }
+function makeNightSky() {
+  const PW = 2048, PH = 150, [c, x] = cv(PW, PH), g = x.createLinearGradient(0, 0, 0, PH);
+  g.addColorStop(0, '#0c0a24'); g.addColorStop(.55, '#1e1a4a'); g.addColorStop(.9, '#3a2a5e'); g.addColorStop(1, '#5a3a6a'); x.fillStyle = g; x.fillRect(0, 0, PW, PH);
+  for (let i = 0; i < 260; i++) { const sx = hash2(i, 11) * PW, sy = hash2(i, 13) * 100, b = hash2(i, 17); x.fillStyle = b > .9 ? '#ffffff' : b > .6 ? '#c9c4ff' : '#7a74b8'; x.fillRect(Math.round(sx), Math.round(sy), b > .96 ? 2 : 1, b > .96 ? 2 : 1); }
+  const mx = PW * 110 / 360, my = 34; x.fillStyle = 'rgba(200,200,255,.08)'; for (let r = 40; r > 10; r -= 8) { x.beginPath(); x.arc(mx, my, r, 0, 7); x.fill(); }
+  x.fillStyle = '#f4f0dc'; x.fillRect(mx - 8, my - 7, 16, 14); x.fillRect(mx - 6, my - 9, 12, 18); x.fillStyle = '#c9c4ae'; x.fillRect(mx - 3, my - 3, 3, 3); x.fillRect(mx + 2, my + 2, 2, 2);
+  const ridge = (base, amp, sc, col, rim, off) => { for (let px = 0; px < PW; px++) { const n = vnoise(px / sc + off, 0) * .65 + vnoise(px / (sc / 3) + off, 9) * .35, n2 = vnoise((px - 1) / sc + off, 0) * .65 + vnoise((px - 1) / (sc / 3) + off, 9) * .35, top = Math.round(PH - base - n * amp);
+    x.fillStyle = col; x.fillRect(px, top, 1, PH - top); if (n > n2) { x.fillStyle = rim; x.fillRect(px, top, 1, 1); } } };
+  ridge(4, 46, 120, '#2a2350', '#4a4a8a', 3); ridge(0, 24, 60, '#1a1636', '#3a3a6e', 17);
+  for (let i = 0; i < 40; i++) { const lx = hash2(i, 21) * PW; x.fillStyle = hash2(i, 23) > .5 ? '#ffd27a' : '#ffefc0'; x.fillRect(Math.round(lx), PH - 6 - Math.round(hash2(i, 25) * 4), 1, 1); } // distant town lights
+  x.fillStyle = '#2a1e3e'; x.fillRect(0, PH - 3, PW, 3); return { c, PW, PH };
+}
+function liveSky() { // which painted sky hangs behind this hole
+  if (!liveOn()) return hole().golden ? ART.sky2 : ART.sky; const V = LIVE.V;
+  if (V.night > .55) return ART.skyN || (ART.skyN = makeNightSky()); return V.gold > .3 || (hole().golden && V.night > .2) ? ART.sky2 : ART.sky; }
+function liveSkyTop() { const s = liveSky(); return s === ART.skyN ? '#0c0a24' : s === ART.sky2 ? '#3d2f7e' : '#4b3f96'; }
+function liveTick(dt) { if (!liveOn()) return; liveSun(); const k = 1 - Math.exp(-dt * 1.2); for (const key in LIVE.T) LIVE.V[key] = lerp(LIVE.V[key], LIVE.T[key], k);
+  LIVE.flash = Math.max(0, LIVE.flash - dt * 2.4);
+  if (LIVE.V.storm > .5 && $('#game').classList.contains('on') && !settings.reduce) { const t = performance.now() / 1000; if (!LIVE.nextBolt) LIVE.nextBolt = t + 4 + Math.random() * 6;
+    if (t > LIVE.nextBolt) { LIVE.nextBolt = t + 7 + Math.random() * 12; LIVE.flash = 1; setTimeout(() => liveThunder(), 400 + Math.random() * 1400); } } }
+function liveGrade() { // weather and daylight laid over the course (the HUD stays clean)
+  if (!liveOn()) return; const V = LIVE.V; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (V.cloud > .05) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(128,128,128,${(V.cloud * .42).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(150,150,170,${(V.cloud * .3).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  if (V.gold > .05 && V.night < .6) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,130,50,${(V.gold * .45).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  if (V.night > .02) { ctx.globalCompositeOperation = 'multiply'; const hz = clamp(Math.round(LIVE.hz == null ? 0 : LIVE.hz), 0, H); // the painted night sky keeps its stars
+    ctx.fillStyle = `rgba(52,62,140,${(V.night * .78).toFixed(3)})`; ctx.fillRect(0, hz, W, H - hz); ctx.fillStyle = `rgba(52,62,140,${(V.night * .25).toFixed(3)})`; ctx.fillRect(0, 0, W, hz); }
+  if (V.fog > .05) { ctx.globalCompositeOperation = 'source-over'; const g = ctx.createLinearGradient(0, 0, 0, H); const a = V.fog * (V.night > .5 ? .35 : .55);
+    g.addColorStop(0, `rgba(205,200,220,${(a * .9).toFixed(3)})`); g.addColorStop(.45, `rgba(215,210,228,${a.toFixed(3)})`); g.addColorStop(1, `rgba(205,200,220,${(a * .35).toFixed(3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  ctx.globalCompositeOperation = 'source-over';
+  const wx = clamp((LIVE.mph || 0) / 25, 0, 1) * (Math.sin(((LIVE.from || 0) + 180) * DEG - cam.yaw) || 0); // wind across the view leans the rain
+  const want = Math.round(V.rain * 170 + V.snow * 120), D = LIVE.drops; while (D.length < want) D.push({ x: Math.random() * W, y: Math.random() * H, s: .6 + Math.random() * .8 }); if (D.length > want) D.length = want;
+  if (D.length) { const dt = 1 / 60, snow = V.snow > V.rain; ctx.fillStyle = snow ? 'rgba(255,255,255,.85)' : V.night > .5 ? 'rgba(170,180,230,.5)' : 'rgba(215,225,255,.55)';
+    for (const d of D) { if (snow) { d.y += 38 * d.s * dt; d.x += (wx * 40 + Math.sin(d.y / 14 + d.s * 9) * 10) * dt; ctx.fillRect(Math.round(d.x), Math.round(d.y), d.s > 1 ? 2 : 1, d.s > 1 ? 2 : 1); }
+      else { d.y += 330 * d.s * dt; d.x += wx * 140 * d.s * dt; const len = 6 + d.s * 6; for (let i = 0; i < len; i += 2) ctx.fillRect(Math.round(d.x - wx * i * .45), Math.round(d.y - i), 1, 2);
+        if (d.y > H * .62 && Math.random() < .02) ctx.fillRect(Math.round(d.x) - 1, Math.round(d.y), 3, 1); }
+      if (d.y > H + 4) { d.y = -10 - Math.random() * 20; d.x = Math.random() * W; } if (d.x < -12) d.x += W + 12; else if (d.x > W + 12) d.x -= W + 12; } }
+  if (LIVE.flash > 0) { ctx.fillStyle = `rgba(235,235,255,${(LIVE.flash * (LIVE.flash > .7 ? .85 : .35)).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  ctx.restore(); }
+/* rain / wind loops under play and a crack of thunder now and then */
+function liveAudio() { const on = liveOn() && $('#game').classList.contains('on') && !BL.on && settings.sfx && !settings.mute && !G.mute && !document.hidden;
+  if (!LIVE.aud) { if (!on) return; const mk = f => { const a = new Audio('sfx/' + f + '.mp3'); a.loop = true; a.preload = 'none'; a.volume = 0; return a; };
+    LIVE.aud = { rl: mk('we-rain-light'), rh: mk('we-rain-heavy'), wl: mk('we-wind-light'), wh: mk('we-wind-heavy') }; }
+  const V = LIVE.T, mph = LIVE.mph || 0, want = { rl: on ? clamp(V.rain * 1.6, 0, 1) * (V.rain > .7 ? .25 : .5) : 0, rh: on && V.rain > .6 ? clamp((V.rain - .6) * 1.6, 0, .5) : 0,
+    wl: on && mph > 8 ? clamp((mph - 8) / 20, 0, .35) : 0, wh: on && mph > 20 ? clamp((mph - 20) / 20, 0, .35) : 0 };
+  for (const k in LIVE.aud) { const a = LIVE.aud[k], v = want[k]; a.volume = v; if (v > .01 && a.paused) a.play().catch(() => { }); else if (v <= .01 && !a.paused) a.pause(); } }
+function liveThunder() { if (!liveOn() || !settings.sfx || settings.mute || G.mute || !$('#game').classList.contains('on')) return; const a = new Audio('sfx/we-thunder' + (Math.random() < .5 ? 1 : 2) + '.mp3'); a.volume = .55; a.play().catch(() => { }); }
+
 /* ---------- renderer ---------- */
 const cvs = $('#cv'), ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
 let [gcan, gctx] = cv(W, H), gimg = gctx.createImageData(W, H), g32 = new Uint32Array(gimg.data.buffer);
@@ -843,9 +946,9 @@ function drawShadow(x, y, h, hw) {
 }
 function bill(img, p, hYd, wYd) { const hp = hYd * p.s, wp = wYd ? wYd * p.s : img.width * hp / img.height; if (hp < 1.5) return; ctx.drawImage(img, Math.round(p.x - wp / 2), Math.round(p.y - hp), Math.max(1, Math.round(wp)), Math.round(hp)); }
 function drawWorld() {
-  const hz = renderGround(), sky = hole().golden ? ART.sky2 : ART.sky;
+  const hz = renderGround(), sky = liveSky(); LIVE.hz = hz;
   if (hz > -sky.PH) { const off = ((W / 2 - cam.yaw * sky.PW / (2 * Math.PI)) % sky.PW + sky.PW) % sky.PW, top = Math.round(hz) - sky.PH + 3;
-    if (top > 0) { ctx.fillStyle = hole().golden ? '#3d2f7e' : '#4b3f96'; ctx.fillRect(0, 0, W, top); }
+    if (top > 0) { ctx.fillStyle = liveSkyTop(); ctx.fillRect(0, 0, W, top); }
     for (let x = off - sky.PW; x < W; x += sky.PW) ctx.drawImage(sky.c, Math.round(x), top); }
   ctx.drawImage(gcan, 0, 0);
   if (hz > -40) { const g = ctx.createLinearGradient(0, Math.max(hz, 0), 0, hz + 50); g.addColorStop(0, hole().golden ? 'rgba(255,170,110,.6)' : 'rgba(255,190,140,.55)'); g.addColorStop(1, 'rgba(255,190,140,0)'); ctx.fillStyle = g; ctx.fillRect(0, Math.max(0, hz), W, 52); }
@@ -1048,7 +1151,7 @@ function updateHud() { // live UI over the course: hole UL, yardage + wind UR, g
   if (el.hidden === show) el.hidden = !show; if (!show) return;
   const h = hole(), w = wind(), kind = shotKind(p), putt = kind === 'putt', d = pinDistP(p), fr = frontDist(p, Math.atan2(h.pin[0] - p.x, h.pin[1] - p.y), d);
   setTxt('hName', G.ring ? 'RING SHOT' : h.name); setTxt('hSub', (G.po ? 'SUDDEN DEATH ' + G.po.round + ' · ' : '') + 'HOLE ' + h.n + ' / PAR ' + h.par + (G.ring ? ' · RINGS ' + G.ring.rings.filter(r => r.passed).length + '/' + G.ring.rings.length : G.practice ? ' · PRACTICE' : ''));
-  setTxt('hYd', fmtDist(d, putt)); setHtml('hWind', `WIND ${w.mph} MPH <i id="hArrow" aria-hidden="true"></i>`);
+  setTxt('hWx', liveLine()); setTxt('hYd', fmtDist(d, putt)); setHtml('hWind', `WIND ${w.mph} MPH <i id="hArrow" aria-hidden="true"></i>`);
   const ar = document.getElementById('hArrow'); if (ar) ar.style.transform = `rotate(${Math.round(((w.dir - cam.yaw) * 180 / Math.PI) - 90)}deg)`;
   setTxt('hFront', fr != null ? 'FRONT ' + Math.round(toYd(fr)) + ' YD' : putt ? 'ON THE GREEN' : '');
   const tag = G.ring ? 'RING' : G.practice ? 'PRACTICE' : p.human ? 'P' + p.num : 'CPU';
@@ -2300,6 +2403,7 @@ function tick(now) {
 }
 function update(dt) {
   const p = curP(), fast = (G.ff && p && !p.human) ? 4 : 1, sdt = dt * fast;
+  try { liveTick(dt); } catch (e) { }
   if (G.banner) { G.banner.t += sdt; if (G.banner.t > G.banner.life) G.banner = null; }
   if (G.react) { G.react.t += sdt; if (G.react.t > G.react.life) G.react = null; } G.shake = Math.max(0, (G.shake || 0) - dt * 8);
   G.flash = Math.max(0, (G.flash || 0) - dt * 2.5); if (G.callout) { G.callout.t += dt; if (G.callout.t > G.callout.life) G.callout = null; } if (G.spPlate) { G.spPlate.t += dt; if (G.spPlate.t > G.spPlate.life) G.spPlate = null; } updateFx(dt);
@@ -2345,6 +2449,7 @@ function draw() {
   drawRings(); if (G.calib) drawCalibration(); drawFx(); if (G.flash > 0) { ctx.fillStyle = `rgba(255,250,230,${G.flash})`; ctx.fillRect(0, 0, W, H); }
   if (G.range && p && p.name === 'Pablo' && G.phase === 'aim') drawRangefinder(p);
   try { drawItemFx(); } catch (e) { }
+  try { liveGrade(); if (liveOn() && LIVE.V.night > .35 && p && G.phase !== 'flyover' && G.phase !== 'pre') { if (G.phase === 'flight' || (G.phase === 'result' && ball.mode !== 'cup')) drawBall(ball); else if (!p.holed && G.phase !== 'result') drawBall(p); } } catch (e) { console.warn(e); }
   ppGrade();
   ctx.setTransform(1, 0, 0, 1, 0, OY); drawHUD(); drawReact(); drawSpecialPlate(); drawCallout(); drawSpinPrompt(); updateHud();
   if (G.mode === 'dash') try { dashSpeedLines(); dashHud(); } catch (e) { console.warn(e); }
@@ -2416,7 +2521,7 @@ function wipe(col = '#17121f', dur = 320) { if (settings.reduce || RM) return; l
   const step = now => { const t = Math.min(1, (now - t0) / dur), q = Math.floor(t * 10) / 10; x.clearRect(0, 0, w, h); x.fillStyle = col;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const th = BAYER4[(i & 3) + (j & 3) * 4] / 16 * .45 + ((w - i) / w + j / h) / 2 * .55; if (th > q) x.fillRect(i, j, 1, 1); }
     if (t < 1) c._raf = requestAnimationFrame(step); else c.style.display = 'none'; }; c._raf = requestAnimationFrame(step); }
-function show(id) { const prev = document.querySelector('.screen.on'); if (prev && prev.id !== id) { wipe(); if (id !== 'game') Snd.play('swoosh'); } if (prev && prev.id !== id && id !== 'game') Snd.play('swoosh');
+function show(id) { const prev = document.querySelector('.screen.on'); if (prev && prev.id !== id) { wipe(); if (id !== 'game') Snd.play('swoosh'); } setTimeout(liveAudio, 0); if (prev && prev.id !== id && id !== 'game') Snd.play('swoosh');
   Snd.setSong(id === 'game' ? 'course' : 'title'); Snd.setEnv(id === 'game' ? 'course' : id === 'title' ? 'title' : null); document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('.ov').forEach(o => o.classList.remove('on')); paused = false; if (id === 'game') layout(); }
 let setupH = 1, setupC = 3; // default field: you + 3 CPU golfers
 function openSetup() { show('setup'); renderSetup(); syncAura(); }
@@ -2591,12 +2696,12 @@ function toggleSpecial() {
 function toggleLow() { const p = curP(); if (!p || !p.human || G.phase !== 'aim' || p.club === PT) return; p.low = !p.low; G.tgt = Math.min(G.tgt, carryMax(p)); EST = null; syncControls(); Snd.play('tick'); }
 function openScore() { $('#scTitle').textContent = G.po ? 'Scorecard · sudden death ' + G.po.round : 'Scorecard · hole ' + hole().n + ' of 3'; $('#scBody').innerHTML = scoreTable(true) + '<p class="muted" style="font-size:17px">* strokes so far on this hole. Pen = penalty strokes. ± is against par for completed holes.</p>'; $('#ovScore').classList.add('on'); paused = true; }
 function openMenu(fromTitle) { const t = fromTitle === true; $('#ovMenu').classList.toggle('fromTitle', t); $('#menuH').textContent = t ? 'Options' : 'Paused'; $('#mResume').firstChild.textContent = t ? 'Done' : 'Resume';
-  syncToggles(); syncAura(); refreshPrompts(); $('#ovMenu').classList.add('on'); paused = true; if (!t) Snd.play('pop'); }
+  syncToggles(); syncAura(); syncLiveUi(); refreshPrompts(); $('#ovMenu').classList.add('on'); paused = true; if (!t) Snd.play('pop'); }
 function closeOv() { const was = ['#ovMenu', '#ovScore', '#ovResume'].some(s => $(s).classList.contains('on')); ['#ovMenu', '#ovScore', '#ovResume'].forEach(s => $(s).classList.remove('on')); paused = false; if (was) Snd.play('back');
   if ($('#title').classList.contains('on')) { const b = $('#optBtn'); if (b && document.body.dataset.input !== 'touch') b.focus({ preventScroll: true }); } }
-function syncToggles() { [['#tSfx', 'sfx'], ['#mSfx', 'sfx'], ['#tMus', 'music'], ['#mMus', 'music'], ['#mMute', 'mute'], ['#mReduce', 'reduce']].forEach(([s, k]) => { const b = $(s); b.setAttribute('aria-pressed', settings[k]); if (s[1] === 'm') b.textContent = settings[k] ? 'ON' : 'OFF'; });
+function syncToggles() { [['#tSfx', 'sfx'], ['#mSfx', 'sfx'], ['#tMus', 'music'], ['#mMus', 'music'], ['#mMute', 'mute'], ['#mReduce', 'reduce'], ['#mLive', 'liveSky']].forEach(([s, k]) => { const b = $(s); b.setAttribute('aria-pressed', settings[k]); if (s[1] === 'm') b.textContent = settings[k] ? 'ON' : 'OFF'; });
   $('#bMute').textContent = settings.mute ? 'MUTED' : 'SND'; $('#bMute').setAttribute('aria-pressed', settings.mute); }
-function toggle(k) { settings[k] = !settings[k]; saveSettings(); Snd.init(); Snd.apply(); syncToggles(); syncAura(); Snd.play('ui'); document.body.classList.toggle('reduce', !!settings.reduce); }
+function toggle(k) { settings[k] = !settings[k]; saveSettings(); if (k === 'liveSky') { if (settings.liveSky) liveRefresh(true); syncLiveUi(); liveAudio(); } Snd.init(); Snd.apply(); syncToggles(); syncAura(); Snd.play('ui'); document.body.classList.toggle('reduce', !!settings.reduce); }
 
 /* ---------- input devices: prompt icons for whatever was used last, plus gamepad play ---------- */
 const PROMPT = {
@@ -2696,7 +2801,7 @@ function bind() { bindOpts(); syncAura();
   $('#rNew').onclick = () => { Snd.play('ui'); store.del(TKEY); closeOv(); openSetup(); };
   $('#tFull').onclick = $('#mFull').onclick = () => { Snd.play('ui'); fullAsked = true; goFull(); }; syncFull();
   $('#tSfx').onclick = $('#mSfx').onclick = () => toggle('sfx'); $('#tMus').onclick = $('#mMus').onclick = () => toggle('music');
-  $('#bMute').onclick = $('#mMute').onclick = () => toggle('mute'); $('#mReduce').onclick = () => toggle('reduce');
+  $('#bMute').onclick = $('#mMute').onclick = () => toggle('mute'); $('#mReduce').onclick = () => toggle('reduce'); $('#mLive').onclick = () => toggle('liveSky');
   $('#bSpecial').onclick = toggleSpecial; $('#bItem').onclick = () => { if (G.mode === 'dash' && DASH.on) dashUseItem(DASH.racers[G.cur]); else activateItem(curP()); };
   $('#bRange').onclick = () => { G.range = !G.range; Snd.play('tick'); syncControls(); };
   document.querySelectorAll('#walk .pad [data-d]').forEach(b => { const k = b.dataset.d; b.addEventListener('pointerdown', e => { e.preventDefault(); walkHold[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => walkHold[k] = false)); });
@@ -2705,7 +2810,7 @@ function bind() { bindOpts(); syncAura();
   $('#hMinus').onclick = st(() => setupH = Math.max(1, setupH - 1)); $('#hPlus').onclick = st(() => { setupH = Math.min(10, setupH + 1); if (setupH + setupC > 10) setupC = 10 - setupH; });
   $('#cMinus').onclick = st(() => setupC = Math.max(0, setupC - 1)); $('#cPlus').onclick = st(() => setupC = Math.min(10 - setupH, setupC + 1));
   $('#setupBack').onclick = () => { Snd.play('back'); show('modes'); };
-  $('#startBtn').onclick = () => { Snd.play('hapStart'); show('modes'); setTimeout(() => { if (document.body.dataset.input !== 'touch') $('#dashBtn').focus({ preventScroll: true }); }, 30); };
+  $('#startBtn').onclick = () => { Snd.play('hapStart'); liveRefresh(true); show('modes'); setTimeout(() => { if (document.body.dataset.input !== 'touch') $('#dashBtn').focus({ preventScroll: true }); }, 30); };
   $('#modesBack').onclick = () => { Snd.play('back'); show('title'); };
   $('#pracBtn').onclick = () => { Snd.play('hapSel'); pracSelect = true; dashSelect = false; setupH = 1; setupC = 0; openSelect(); }; $('#setupGo').onclick = () => { Snd.play('ui'); openSelect(); };
   $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || c.classList.contains('taken')) return; focusName = c.dataset.n; Snd.play('tick'); renderSelect(); document.querySelector(`.card[data-n="${CSS.escape(focusName)}"]`)?.focus(); });
@@ -2770,7 +2875,7 @@ function bind() { bindOpts(); syncAura();
     await loadData();
     ART = { sag: [0, 1, 2].map(makeSaguaro), rock: [0, 1].map(makeRock), mesa: makeMesa(), tree: makeTree(), cart: [0, 1].map(makeCart), ledge: [0, 1].map(makeLedge), shrub: [0, 1, 2].map(makeShrub), ocotillo: makeOcotillo(), culvert: makeCulvert(), marker: makeMarker(), fence: makeFence(), truckSide: [0, 1, 2, 3, 4, 5].map(makeTruckSide), sky: makeSky(false), sky2: makeSky(true), dtile: makeDesertTile() };
     { const im = $('#poster'), on = () => document.body.classList.add('posterOn'); if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on, { once: true }); }
-    bind(); syncToggles(); layout(); skButtons(); show('title'); $('#loading').remove(); setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
+    bind(); syncToggles(); layout(); skButtons(); liveBoot(); setInterval(liveAudio, 1500); document.addEventListener('visibilitychange', liveAudio); show('title'); $('#loading').remove(); setInput(matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb'); refreshPrompts(); if (/[?&]calibrate\b/.test(location.search)) setTimeout(calibrate, 50);
     requestAnimationFrame(t => { last = t; tick(t); });
     window.__cpo = { PPL, get DASH() { return DASH; }, revealCard, RV, cam, camT, dashHold, dashUseItem, planCPU0, press, keys, startDash, dashRank, adjT, buildCourse, Snd, get ball() { return ball; }, activateItem, zoneW, ITEMS, get BL() { return BL; }, startBacklot,
       contactCheck: () => { const p = curP(), pl = golferPlacement(p); return { phase: G.phase, k: pl.k, feet: [pl.q.x, pl.q.y], frame: REAR[p.name].frames[rearFrame(p)].pose, contactScreen: [pl.ox + pl.R.contact.x * pl.k, pl.oy + pl.R.contact.y * pl.k], ballScreen: [+pl.bp.x.toFixed(2), +pl.bp.y.toFixed(2)], ballRightOfFeet: pl.bp.x > pl.ox + pl.R.pivot.x, ballAheadOfFeet: pl.bp.y < pl.oy + pl.R.pivot.y, ballScreenFrac: [+(pl.bp.x / W).toFixed(2), +(pl.bp.y / H).toFixed(2)] }; },

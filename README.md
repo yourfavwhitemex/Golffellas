@@ -18,6 +18,10 @@ No build step and no dependencies. It's plain HTML, CSS and JavaScript.
 
 Press kit: [golffellas.victorianuestra.com/press](https://golffellas.victorianuestra.com/press/)
 
+## Live sky
+
+The course follows the player's own local time and weather: day, golden hour, night, clouds, fog, rain, snow and thunderstorms, plus the real wind speed (capped at 25 mph) for each new round. The game asks for location after the first tap on Start. If the player says no, it uses Scottsdale, AZ weather. Readings come from Open-Meteo (free, no key) and refresh every 15 minutes. Turn it off under Menu → Live sky.
+
 ## Run it locally
 
 The game loads JSON and images with `fetch`, so it has to be served over HTTP. Opening `index.html` straight from disk won't work.
