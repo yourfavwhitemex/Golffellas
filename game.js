@@ -68,15 +68,15 @@ const Snd = {
     s.connect(fl); fl.connect(g); g.connect(out || this.sfx); s.start(t);
   },
   smp: {}, loadSamples() { if (this.smpLoading || !this.ctx) return; this.smpLoading = true; // special-move stings: Aura Clash UI samples (MIT), crushed to lo-fi mono
-    ['sp-arm', 'sp-fire', 'sp-off', 'sp-tilt', 'sp-kick', 'sp-check', 'k-pickup', 'k-boost', 'k-super', 'k-item', 'k-count', 'k-go', 'k-crash', 'k-bump', 'k-door', 'k-cactus', 'k-path', 'k-medal', 'hap-drop', 'hap-land', 'hap-win', 'hap-shine'].forEach(k => fetch('sfx/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => this.ctx.decodeAudioData(a)).then(b => { this.smp[k] = b; }).catch(() => {})); },
+    ['sp-arm', 'sp-fire', 'sp-off', 'sp-tilt', 'sp-kick', 'sp-check', 'k-pickup', 'k-boost', 'k-super', 'k-item', 'k-count', 'k-go', 'k-crash', 'k-bump', 'k-door', 'k-cactus', 'k-path', 'k-medal', 'hap-drop', 'hap-land', 'hap-win', 'hap-shine', 'hap-start', 'hap-select', 'hap-score', 'hap-check'].forEach(k => fetch('sfx/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => this.ctx.decodeAudioData(a)).then(b => { this.smp[k] = b; }).catch(() => {})); },
   loadAura() { if (this.auraLoaded || !this.ctx) return; this.auraLoaded = true; [['aLv1', 'lv1-ignite'], ['aLv2', 'lv2-overclock'], ['aLv3', 'lv3-max']].forEach(([k, f]) => fetch('vendor/aura-clash/sounds/' + f + '.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => this.ctx.decodeAudioData(a)).then(b => { this.smp[k] = b; }).catch(() => {})); },
   sample(k, v = .7) { const b = this.smp[k]; if (!b) return false; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(this.sfx); s.start(); return true; },
   play(n) {
     if (!this.ctx || !settings.sfx || settings.mute || G.mute) return; this.loadSamples(); this.loadAura();
     const SM = { spArm: 'sp-arm', spFire: 'sp-fire', spOff: 'sp-off', spTilt: 'sp-tilt', spKick: 'sp-kick', spCheck: 'sp-check', // Kenney Digital Audio + Impact Sounds (CC0)
-      pickup: 'k-pickup', boost: 'k-boost', super: 'k-super', kitem: 'k-item', dcount: 'k-count', dgo: 'k-go', crash: 'k-crash', bump: 'k-bump', door: 'k-door', cactus: 'k-cactus', path: 'k-path', medal: 'k-medal', hapDrop: 'hap-drop', hapLand: 'hap-land', hapWin: 'hap-win', hapShine: 'hap-shine' }; // HAP 8-Bit SFX (Hunter Audio Production)
+      pickup: 'k-pickup', boost: 'k-boost', super: 'k-super', kitem: 'k-item', dcount: 'k-count', dgo: 'k-go', crash: 'k-crash', bump: 'k-bump', door: 'k-door', cactus: 'k-cactus', path: 'k-path', medal: 'k-medal', hapDrop: 'hap-drop', hapLand: 'hap-land', hapWin: 'hap-win', hapShine: 'hap-shine', hapStart: 'hap-start', hapSel: 'hap-select', hapScore: 'hap-score', hapCheck: 'hap-check' }; // HAP 8-Bit SFX (Hunter Audio Production)
     if ((n === 'aLv1' || n === 'aLv2' || n === 'aLv3') && this.sample(n, .55)) return; if (n === 'aLv1' || n === 'aLv2' || n === 'aLv3') n = 'lock';
-    if (SM[n] && this.sample(SM[n], n === 'crash' || n === 'bump' ? .55 : .7)) return; n = ({ hapDrop: 'swoosh', hapLand: 'clack', hapWin: 'pickup', hapShine: 'pickup', super: 'boost', kitem: 'spArm', dcount: 'tick', dgo: 'cheer', crash: 'clack', bump: 'clack', door: 'ui', medal: 'par' })[n] || n;
+    if (SM[n] && this.sample(SM[n], n === 'crash' || n === 'bump' ? .55 : .7)) return; n = ({ hapDrop: 'swoosh', hapLand: 'clack', hapWin: 'pickup', hapShine: 'pickup', hapStart: 'start', hapSel: 'lock', hapScore: 'cheer', hapCheck: 'par', super: 'boost', kitem: 'spArm', dcount: 'tick', dgo: 'cheer', crash: 'clack', bump: 'clack', door: 'ui', medal: 'par' })[n] || n;
     const T = this.tone.bind(this), N = this.noise.bind(this);
     ({ ui: () => { N(.018, .45, 3600, 2200); T(170, .05, 'triangle', .32, -60); T(1240, .022, 'square', .05); }, // keycap clack
       hover: () => T(1760, .022, 'square', .035), pop: () => { T(520, .06, 'square', .09, 380); T(988, .06, 'square', .07, 0, .05); }, back: () => { T(740, .06, 'square', .09, -320); T(440, .07, 'square', .07, -160, .05); },
@@ -1183,7 +1183,7 @@ function settle() {
 }
 function finishShot() { try { reactToShot(curP()); } catch (e) { console.warn(e); } if (G.debug.onSettle) G.debug.onSettle(curP()); saveTournament(); }
 function scoreName(s, par) { const d = s - par; if (s === 1) return 'ACE!!'; return { '-3': 'ALBATROSS!', '-2': 'EAGLE!', '-1': 'BIRDIE!', 0: 'PAR', 1: 'BOGEY', 2: 'DOUBLE BOGEY', 3: 'TRIPLE BOGEY' }[d] || '+' + d; }
-function scoreBanner(p, pre) { const par = hole().par, d = p.strokes - par; if (!pre) Snd.play('cup'); setTimeout(() => { Snd.play(d < 0 ? 'cheer' : d === 0 ? 'par' : 'bad'); if (d >= 2) Snd.play('groan'); }, 350);
+function scoreBanner(p, pre) { const par = hole().par, d = p.strokes - par; if (!pre) Snd.play('cup'); setTimeout(() => { if (d < 0) { Snd.play('hapScore'); setTimeout(() => Snd.play('clap'), 250); } else Snd.play(d === 0 ? 'par' : 'bad'); if (d >= 2) Snd.play('groan'); }, 350);
   banner(scoreName(p.strokes, par), (pre ? pre + ' · ' : '') + p.name.toUpperCase() + ' CARDS ' + p.strokes, 2.2, d < 0 ? '#7dff6a' : d === 0 ? '#ffd23f' : '#ff8a5a'); if (d < 0 && !G.auto) revealCard(p.name, scoreName(p.strokes, par).replace(/!+$/, ''), '#7dff6a', { dur: 2.3 }); }
 function banner(big, small, life = 1.4, col) { G.banner = { big, small, life, t: 0, col }; }
 
@@ -1596,7 +1596,7 @@ function showHoleScreen() {
   $('#holeBody').innerHTML = `<div class="head"><h2>${G.po ? 'Sudden death ' + G.po.round + ' complete' : 'Hole ' + h.n + ' complete · ' + esc(h.name)}</h2><span class="muted">Par ${h.par}</span></div>
     <div class="plate box">${scoreTable(false)}${note}</div>
     <div class="foot"><button class="btn alt" id="hTitle">Save &amp; title</button><button class="btn" id="hNext">${btn}</button></div>`;
-  $('#hNext').onclick = () => { Snd.play('ui'); advance(); };
+  $('#hNext').onclick = () => { Snd.play('ui'); advance(); }; setTimeout(() => Snd.play('hapCheck'), 150);
   $('#hTitle').onclick = () => { Snd.play('ui'); show('title'); };
   show('hole'); if (G.auto && !(G.debug.holdLot && nx.t === 'backlot')) setTimeout(advance, 20);
 }
@@ -2688,10 +2688,10 @@ const keys = {}, hold = { l: false, r: false };
 function bindHold(sel, k) { const b = $(sel); b.addEventListener('pointerdown', e => { e.preventDefault(); hold[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => hold[k] = false)); }
 function bind() { bindOpts(); syncAura();
   addEventListener('pointerdown', () => Snd.init(), { capture: true }); addEventListener('keydown', () => Snd.init(), { capture: true });
-  $('#playBtn').onclick = () => { Snd.play('ui'); const s = store.get(TKEY, null);
+  $('#playBtn').onclick = () => { Snd.play('hapSel'); const s = store.get(TKEY, null);
     if (s && s.v === 2 && s.players && s.players.every(q => ROSTER.some(r => r.name === q.name))) { $('#resumeTxt').textContent = `${s.po ? 'Sudden death ' + s.po.round : 'Hole ' + (s.holeIdx + 1) + ' of 3'} · ${s.players.length} golfer${s.players.length > 1 ? 's' : ''}: ${s.players.map(q => q.name).join(', ')}.`; $('#ovResume').classList.add('on'); }
     else openSetup(); };
-  $('#ringBtn').onclick = () => { Snd.play('ui'); openRings(); };
+  $('#ringBtn').onclick = () => { Snd.play('hapSel'); openRings(); };
   $('#rGo').onclick = () => { Snd.play('ui'); closeOv(); resumeTournament(store.get(TKEY, null)); };
   $('#rNew').onclick = () => { Snd.play('ui'); store.del(TKEY); closeOv(); openSetup(); };
   $('#tFull').onclick = $('#mFull').onclick = () => { Snd.play('ui'); fullAsked = true; goFull(); }; syncFull();
@@ -2705,9 +2705,9 @@ function bind() { bindOpts(); syncAura();
   $('#hMinus').onclick = st(() => setupH = Math.max(1, setupH - 1)); $('#hPlus').onclick = st(() => { setupH = Math.min(10, setupH + 1); if (setupH + setupC > 10) setupC = 10 - setupH; });
   $('#cMinus').onclick = st(() => setupC = Math.max(0, setupC - 1)); $('#cPlus').onclick = st(() => setupC = Math.min(10 - setupH, setupC + 1));
   $('#setupBack').onclick = () => { Snd.play('back'); show('modes'); };
-  $('#startBtn').onclick = () => { Snd.play('ui'); show('modes'); setTimeout(() => { if (document.body.dataset.input !== 'touch') $('#dashBtn').focus({ preventScroll: true }); }, 30); };
+  $('#startBtn').onclick = () => { Snd.play('hapStart'); show('modes'); setTimeout(() => { if (document.body.dataset.input !== 'touch') $('#dashBtn').focus({ preventScroll: true }); }, 30); };
   $('#modesBack').onclick = () => { Snd.play('back'); show('title'); };
-  $('#pracBtn').onclick = () => { Snd.play('ui'); pracSelect = true; dashSelect = false; setupH = 1; setupC = 0; openSelect(); }; $('#setupGo').onclick = () => { Snd.play('ui'); openSelect(); };
+  $('#pracBtn').onclick = () => { Snd.play('hapSel'); pracSelect = true; dashSelect = false; setupH = 1; setupC = 0; openSelect(); }; $('#setupGo').onclick = () => { Snd.play('ui'); openSelect(); };
   $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || c.classList.contains('taken')) return; focusName = c.dataset.n; Snd.play('tick'); renderSelect(); document.querySelector(`.card[data-n="${CSS.escape(focusName)}"]`)?.focus(); });
   $('#cards').addEventListener('dblclick', e => { const c = e.target.closest('.card'); if (c && !c.classList.contains('taken')) lockPick(c.dataset.n); });
   $('#selLock').onclick = () => lockPick(focusName);
@@ -3166,7 +3166,7 @@ function dashBind() {
   st.addEventListener('pointermove', e => { if (dashTouch.on && e.pointerId === dashTouch.id) upd(e); });
   const end = e => { if (e.pointerId !== dashTouch.id) return; dashTouch.on = false; dashTouch.id = null; dashTouch.steer = 0; dot.hidden = true; }; ['pointerup', 'pointercancel'].forEach(ev => st.addEventListener(ev, end));
   $('#dExit').onclick = () => dashPress(); $('#dItem').onclick = () => dashUseItem(DASH.racers[G.cur]); $('#dReset').onclick = () => { const me = DASH.racers[G.cur]; if (me && me.st === 'drive') dashRecover(me); };
-  $('#dashBtn').onclick = () => { Snd.play('pop'); $('#ovDashSetup').classList.add('on'); };
+  $('#dashBtn').onclick = () => { Snd.play('hapSel'); $('#ovDashSetup').classList.add('on'); };
   $('#playBtn').addEventListener('click', () => { dashSelect = false; pracSelect = false; if (setupC === 0) setupC = 3; }, true);
   $('#dsQuick').onclick = () => dashPick('quick'); $('#dsCup').onclick = () => dashPick('cup'); $('#dsBack').onclick = () => { Snd.play('back'); $('#ovDashSetup').classList.remove('on'); };
 }
